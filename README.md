@@ -41,11 +41,13 @@ company_emails_collection/
 │   ├── mini_audits/
 │   ├── sent_drafts/
 │   └── run_state/
+├── scripts/
+│   ├── check_imap.py
+│   ├── extract_company_data.py
+│   └── update_email.py
+├── tests/
+│   └── test_gws.py
 ├── VALIDATED/
-├── check_imap.py
-├── extract_company_data.py
-├── update_email.py
-├── test_gws.py
 ├── .env.example
 └── docs/
 ```
@@ -103,7 +105,7 @@ python3 intelligence_pipeline/dispatch_emails.py --send --sleep-seconds 3
 Sync sent mailbox to avoid duplicate outreach:
 
 ```bash
-python3 check_imap.py --scan-limit 200
+python3 scripts/check_imap.py --scan-limit 200
 ```
 
 ## Operational Notes
@@ -127,7 +129,8 @@ python3 -m py_compile intelligence_pipeline/intelligence_schema.py \
   intelligence_pipeline/orchestrate_pipeline.py \
   intelligence_pipeline/dispatch_emails.py \
   intelligence_pipeline/normalize_intelligence.py \
-  check_imap.py extract_company_data.py update_email.py
+  scripts/check_imap.py scripts/extract_company_data.py scripts/update_email.py \
+  tests/test_gws.py
 ```
 
 ## License

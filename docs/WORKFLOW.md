@@ -16,7 +16,7 @@ python3 intelligence_pipeline/normalize_intelligence.py
 python3 intelligence_pipeline/orchestrate_pipeline.py --batch-size 100
 python3 intelligence_pipeline/dispatch_emails.py --sleep-seconds 0
 python3 intelligence_pipeline/dispatch_emails.py --send --sleep-seconds 3
-python3 check_imap.py --scan-limit 200
+python3 scripts/check_imap.py --scan-limit 200
 ```
 
 ## Troubleshooting

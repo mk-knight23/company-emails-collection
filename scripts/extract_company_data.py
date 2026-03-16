@@ -9,7 +9,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parents[1]
 PDF_DIR = Path(os.getenv("PDF_DIR", str(BASE_DIR / "company_data_pdfs"))).expanduser().resolve()
 OUTPUT_CSV = Path(os.getenv("OUTPUT_CSV", str(BASE_DIR / "merged_companies.csv"))).expanduser().resolve()
 FINAL_PDF = Path(os.getenv("FINAL_PDF", str(BASE_DIR / "consolidated_companies.pdf"))).expanduser().resolve()
