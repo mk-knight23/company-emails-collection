@@ -9,6 +9,22 @@
 5. Run live dispatch in controlled rate windows.
 6. Sync IMAP sent mailbox to archive sent drafts.
 
+## Governed Execution (Recommended)
+
+```bash
+python3 scripts/run_pipeline.py --strict-gates --batch-size 100
+```
+
+Live execution with IMAP sync:
+
+```bash
+python3 scripts/run_pipeline.py --strict-gates --send-live --include-imap-sync --batch-size 100 --sleep-seconds 3
+```
+
+Generated evidence:
+
+- `intelligence_pipeline/run_state/pipeline_governance_last_run.json`
+
 ## Recommended Command Sequence
 
 ```bash
@@ -40,6 +56,16 @@ Actions:
 - inspect `intelligence_pipeline/company_intelligence.json`
 - review `intelligence_pipeline/run_state/orchestrate_last_run.json`
 - verify enrichment quality and status flags
+
+### Governance strict-gate stop
+
+Cause:
+- a phase failed or quality gate failed in strict mode
+
+Actions:
+- inspect `intelligence_pipeline/run_state/pipeline_governance_last_run.json`
+- resolve the specific failing phase
+- rerun governed pipeline
 
 ## Safety Checks Before Live Send
 

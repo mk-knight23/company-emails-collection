@@ -20,18 +20,23 @@ This project streamlines B2B outreach operations by combining:
 - Recipient precision ranking and email target filtering
 - Run-state summaries for orchestration and dispatch
 - Retry queue + telemetry for dispatch operations
+- Governed full-pipeline runner (`scripts/run_pipeline.py`)
 
 ## Repository Layout
 
 ```text
 company_emails_collection/
+├── docs/
+│   ├── WORKFLOW.md
+│   └── ai_strategy_brainstorm.md
 ├── intelligence_pipeline/
 │   ├── company_intelligence.json
+│   ├── dispatch_emails.py
 │   ├── harvest_intelligence.py
+│   ├── intelligence_schema.py
 │   ├── normalize_intelligence.py
 │   ├── orchestrate_pipeline.py
-│   ├── dispatch_emails.py
-│   ├── intelligence_schema.py
+│   ├── pipeline_governance.py
 │   ├── pipeline_paths.py
 │   ├── pipeline_quality.py
 │   ├── outreach_template.md
@@ -44,12 +49,14 @@ company_emails_collection/
 ├── scripts/
 │   ├── check_imap.py
 │   ├── extract_company_data.py
+│   ├── run_pipeline.py
 │   └── update_email.py
 ├── tests/
-│   └── test_gws.py
+│   ├── test_gws.py
+│   └── test_pipeline_governance.py
 ├── VALIDATED/
 ├── .env.example
-└── docs/
+└── .gitignore
 ```
 
 ## Quick Start
@@ -76,7 +83,25 @@ Required values typically include:
 - `IMAP_USERNAME`
 - `IMAP_PASSWORD`
 
-### 3) Pipeline Commands
+### 3) Governed Pipeline (Recommended)
+
+Run a fail-closed pipeline with compile checks, quality gates, and evidence report:
+
+```bash
+python3 scripts/run_pipeline.py --strict-gates --batch-size 100
+```
+
+Run with live send + IMAP sync:
+
+```bash
+python3 scripts/run_pipeline.py --strict-gates --send-live --include-imap-sync --batch-size 100 --sleep-seconds 3
+```
+
+Governance report is written to:
+
+- `intelligence_pipeline/run_state/pipeline_governance_last_run.json`
+
+### 4) Individual Commands
 
 Normalize intelligence records:
 
@@ -129,8 +154,15 @@ python3 -m py_compile intelligence_pipeline/intelligence_schema.py \
   intelligence_pipeline/orchestrate_pipeline.py \
   intelligence_pipeline/dispatch_emails.py \
   intelligence_pipeline/normalize_intelligence.py \
+  intelligence_pipeline/pipeline_governance.py \
   scripts/check_imap.py scripts/extract_company_data.py scripts/update_email.py \
-  tests/test_gws.py
+  scripts/run_pipeline.py tests/test_gws.py tests/test_pipeline_governance.py
+```
+
+Unit tests:
+
+```bash
+python3 -m pytest -q tests/test_pipeline_governance.py
 ```
 
 ## License
