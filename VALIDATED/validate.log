@@ -1,0 +1,262 @@
+/Users/mkazi/Open-Universe/company_emails_collection/validate_emails.py:69: DeprecationWarning: dict-like access to the return value of validate_email is deprecated and may not be supported in the future.
+  domain = valid['domain'].lower()
+Starting validation for 2585 companies...
+[10/2585] Validated Accenture Plc Ireland
+[20/2585] Validated Aflac Inc
+[30/2585] Validated Albemarle Corp
+[40/2585] Validated Ally Finl Inc
+[50/2585] Validated Ameren Corp
+[60/2585] Validated Americold Realty Trust
+[70/2585] Validated Antero Resources Co
+[80/2585] Validated Applovin
+[90/2585] Validated Ashland Inc
+[100/2585] Validated Autodesk Inc
+[110/2585] Validated Axis Capital Holdings
+[120/2585] Validated Bellring Brands
+[130/2585] Validated Birkenstock Holding
+[140/2585] Validated Booz Allen Hamilton Hldg
+[150/2585] Validated Broadridge Financial Inc
+[160/2585] Validated Burlington Stores Inc
+[170/2585] Validated Caris Life Sciences
+[180/2585] Validated Cava Group Inc
+[190/2585] Validated Certara
+[200/2585] Validated Chord Energy Corp
+[210/2585] Validated Citigroup Inc
+[220/2585] Validated Cme Group Inc
+[230/2585] Validated Colgate Palmolive Co
+[240/2585] Validated Conocophillips
+[250/2585] Validated Corpay Inc
+[260/2585] Validated Credit Accep Corp Mich
+[270/2585] Validated Curtiss Wright Corp
+[280/2585] Validated Deere & Co
+[290/2585] Validated Disney Walt Co
+[300/2585] Validated Dover Corp
+[310/2585] Validated Dutch Bros
+[320/2585] Validated Edison International
+[330/2585] Validated Encompass Health Corp
+[340/2585] Validated Equinix Inc
+[350/2585] Validated Evercore Inc
+[360/2585] Validated Expedia Group Inc
+[370/2585] Validated Ferguson Enterprises
+[380/2585] Validated Firstenergy Corp
+[390/2585] Validated Ford Motor Co
+[400/2585] Validated Frontier Communications
+[410/2585] Validated Gci Liberty
+[420/2585] Validated Genpact Ltd
+[430/2585] Validated Godaddy Inc
+[440/2585] Validated Hamilton Lane Inc
+[450/2585] Validated Henry Jack & Associates
+[460/2585] Validated Hormel Foods Corp
+[470/2585] Validated Huntsman Corp
+[480/2585] Validated Ingersoll-rand Inc
+[490/2585] Validated Interpublic Group Of Cos
+[500/2585] Validated Iridium Communications
+[510/2585] Validated Johnson & Johnson
+[520/2585] Validated Keycorp
+[530/2585] Validated Knight-swift Transport
+[540/2585] Validated Lattice Semiconductor
+[550/2585] Validated Liberty Formula
+[560/2585] Validated Linde Plc
+[570/2585] Validated Lowes Cos Inc
+[580/2585] Validated Madi Sq Gard Sports
+[590/2585] Validated Marvell Technology Group
+[600/2585] Validated Mckesson Corp
+[610/2585] Validated Mgm Resorts Intl
+[620/2585] Validated Mohawk Industries Inc
+[630/2585] Validated Mosaic Company
+[640/2585] Validated Natera Inc
+[650/2585] Validated Newmont Corporation
+[660/2585] Validated Norfolk Southern Corp
+[670/2585] Validated Nvidia Corp
+[680/2585] Validated Omega Healthcare Invs
+[690/2585] Validated Otis Worldwide
+[700/2585] Validated Paychex Inc
+[710/2585] Validated Performance Food Group
+[720/2585] Validated Pinterest
+[730/2585] Validated Primo Brands Corporation
+[740/2585] Validated Public Svc Enterprise
+[750/2585] Validated Qxo Inc
+[760/2585] Validated Regal Rexnord Corp
+[770/2585] Validated Restaurant Brands Intern
+[780/2585] Validated Robinhood Markets
+[790/2585] Validated Royal Caribbean Group
+[800/2585] Validated Sailpoint
+[810/2585] Validated Science Applications Int
+[820/2585] Validated Sharkninja
+[830/2585] Validated Slm Corp
+[840/2585] Validated Sonoco Products Co
+[850/2585] Validated Stag Indl Inc
+[860/2585] Validated Stryker Corp
+[870/2585] Validated Talen Energy Corp
+[880/2585] Validated Teradata Corp
+[890/2585] Validated The Cigna Group
+[900/2585] Validated Tko Group Holdings Inc
+[910/2585] Validated Transunion
+[920/2585] Validated U Haul Holding Company
+[930/2585] Validated Union Pacific Corp
+[940/2585] Validated Us Bancorp
+[950/2585] Validated Veralto Corporation
+[960/2585] Validated Viper Energy
+[970/2585] Validated Walmart Inc
+[980/2585] Validated Welltower Inc
+[990/2585] Validated White Mtns Ins Group Ltd
+[1000/2585] Validated Wynn Resorts Ltd
+[1010/2585] Validated Zion Bancorporation Na
+[1020/2585] Validated group undertakings
+[1030/2585] Validated FTSE Global Debt Capital Markets Inc.
+[1040/2585] Validated Canada, FTSE FI, WOFE, and other LSEG entities providing
+[1050/2585] Validated Beyond Ratings®
+[1060/2585] Validated All information is provided for information purposes only. All
+[1070/2585] Validated merchantability of any information or LSEG Products, or of
+[1080/2585] Validated part caused by, resulting from, or relating to any inaccuracy
+[1090/2585] Validated No member of LSEG nor their respective directors, officers,
+[1100/2585] Validated directly. Inclusion of an asset in an index or rate is not a
+[1110/2585] Validated actual trading of investable assets. Certain returns shown may
+[1120/2585] Validated month based on revisions to the underlying economic data
+[1130/2585] Validated benchmark solutions, spanning diverse asset classes and
+[1140/2585] Validated based derivatives. Our clients use our solutions for asset
+[1150/2585] Validated To learn more,visit
+[1160/2585] Validated Tokyo +81 3 6441 1430
+[1170/2585] Validated approximately 6% between 2018 and 2019.
+[1180/2585] Validated 11.9% in 2019-20, due to strong sales growth from its operations, which remained active throughout
+[1190/2585] Validated 7 Westpac Banking Corporation (9/20) 30,765.00 -17.3
+[1200/2585] Validated product manufacturing.
+[1210/2585] Validated Ixom acquired the Medora water treatment business in North America.
+[1220/2585] Validated Metal ore mining
+[1230/2585] Validated company has continued to grow through its Carosue Dam and Thunderbox mining sites.
+[1240/2585] Validated Amazon Web Services Australia’s revenue increased by 35.2% in 2019-20. The company signed off
+[1250/2585] Validated The Superannuation Funds industry demonstrated one of the weakest performances in 2019-20, with
+[1260/2585] Validated applied for and received temporary early release payments during the C OVID-19 pandemic.
+[1270/2585] Validated imports into China has also affected the company’s ability to sell its coal outside Australia.
+[1280/2585] Validated as Harvey Norman and IKEA performed well in 2019-20 due to their strong online presence.
+[1290/2585] Validated Since 1971, IBISWorld has been providing thoroughly researched, reliable and current business
+[1300/2585] Validated Subscribe and become an industry expert
+[1310/2585] Validated the data or information contained herein, and it accepts no responsibility and disclaims all liability (save for
+[1320/2585] Validated Email : npcs.india@gmail.com
+[1330/2585] Validated CEOs (Indian)1000 100
+[1340/2585] Validated Corporate/Leading Companies in
+[1350/2585] Validated IBISWorld Special Report:
+[1360/2585] Validated long COVID-19 lockdown periods. Occupying the number one spot, Rio Tinto generated $90.0 billion
+[1370/2585] Validated • The Top 1,000 consists of 303 industries across 19 sectors.
+[1380/2585] Validated Phone: 03 9655 3800
+[1390/2585] Validated in 2020-21. As a result, Fortescue has climbed the ladder from 18th place in 2020 to eighth place in
+[1400/2585] Validated 10Rio Tinto Plc - Rio Tinto Limited (12/21)
+[1410/2585] Validated RankCompany (Balance Date)
+[1420/2585] Validated 26,876.00Amount
+[1430/2585] Validated Strong Sector Performers
+[1440/2585] Validated SOURCE: IBISWorld 01/04/202210.3%
+[1450/2585] Validated Public Administration and Safety5.2%
+[1460/2585] Validated Retail Trade
+[1470/2585] Validated industry. Meridian Energy, Genesis Energy  and Mercury NZ experienced strong revenue growth
+[1480/2585] Validated Accommodation and Food Services sector
+[1490/2585] Validated caused revenue in the Hotels and Resorts industry to decline by 27.4% in 2020-21. Restrictions on
+[1500/2585] Validated As part of a strongly performing Australian financial sector in 2021, superannuation funds recorded
+[1510/2585] Validated The 2017-2019 Royal Commission into Misconduct in the Banking, Superannuation and Financial
+[1520/2585] Validated SOURCE: IBISWorld 01/04/2022Pendal Group Limited Suncorp Group LimitedStock Prices
+[1530/2585] Validated acquisition activity following regulatory shake-ups.
+[1540/2585] Validated members for the financial year. The Australian Government’s Workplace Gender Equality Agency
+[1550/2585] Validated Approximately 16% of all newcomers to the Top 1,000 list were part of the Wholesale Trade sector,
+[1560/2585] Validated Pae Christchurch Convention Centre, a key project for the group, opened in December 2021. WSP
+[1570/2585] Validated also opened the Yandin Wind Farm, Western Australia’s largest wind farm, in May 2021. This move
+[1580/2585] Validated 3,159.77Amount
+[1590/2585] Validated RSM  IN INDIA
+[1600/2585] Validated entrepreneurial  growth -focused  organisations  globally
+[1610/2585] Validated Executive Summary  3
+[1620/2585] Validated 3.3 BRSR Cor e 12
+[1630/2585] Validated 5.1 Transitioning to a Net Zero Economy: Renewable Energy and
+[1640/2585] Validated For decades, corporate performance was measured almost solely by financial returns, with
+[1650/2585] Validated how companies disclose their environmental and social performance. Notably, the CSRD
+[1660/2585] Validated SEBI’s phased assurance /assessment  plan to improve  disclosure quality and comparability.
+[1670/2585] Validated practices to minimize environmental impact and lower Scope 3 emissions across the value
+[1680/2585] Validated TCFD, SASB, and IIRC, which have formalised the need for non -financial, risk -based reporting
+[1690/2585] Validated established within the BRSR framewo rk to ensure external
+[1700/2585] Validated expectations to achieve their targets and supporting Nationally Determined Contributions
+[1710/2585] Validated Chapter 1 - Corporate Sustainability & ESG
+[1720/2585] Validated nearly 7% of global emissions, with net emissions reaching 2,437 million tonnes of CO ₂e
+[1730/2585] Validated businesses aligning with ESG related pre -requisites and national commitment and  global ESG
+[1740/2585] Validated Top CO
+[1750/2585] Validated Most of the leading consulting firms have adopted standard key elements that help in building
+[1760/2585] Validated • ESG Due Diligence : Reviewing risks and compliance across the value chain  - especially
+[1770/2585] Validated and large -scale renewable energy projects  (with some  of India’s
+[1780/2585] Validated materiality assessments, ESG due diligence, and risk –opportunity analyses to define
+[1790/2585] Validated attention. The first major step was taken in 1997 with the launch
+[1800/2585] Validated Year  Framework / Standards  Focus / Disclosures
+[1810/2585] Validated 2019  EU Taxonomy  Classification of sustainable activities
+[1820/2585] Validated Standards (ESRS). The following  12 ESRS standards introduce the principle of double
+[1830/2585] Validated ESRS E4  – Biodiversity and Ecosystems  ESRS S4  – Consumers and End -Users
+[1840/2585] Validated companies  All listed companies on EU -regulated markets (except
+[1850/2585] Validated (excluding micro -enterprises)  2026
+[1860/2585] Validated 2.1.1  Evolution of Industry -Specific Frameworks
+[1870/2585] Validated estate & infrastructure.  SFDR  – Mandatory ESG
+[1880/2585] Validated responsible business conduct,
+[1890/2585] Validated financial audit, which reviews accounting details, ESG assurance focuses on qualitative and
+[1900/2585] Validated stakeholders of the credibility of ESG data  and avoids
+[1910/2585] Validated to evaluate a company’s sustainability performance, often influencing investment decisions.
+[1920/2585] Validated as GRI, UN Global Compact , and covers four pillars: Environment, Labour & Human
+[1930/2585] Validated datapoints.
+[1940/2585] Validated and technological powerhouse  in the world to pioneers of sustainability in the global economic
+[1950/2585] Validated National Voluntary Guidelines (NVGs)
+[1960/2585] Validated Sustainability Reporting (BRSR)  framework in 2021, mandating its adoption by the top 1,000
+[1970/2585] Validated of material issues by the company and the identification of ESG -related impacts, risks and
+[1980/2585] Validated net-zero targets, while B6 evaluates the mechanisms in place to achieve those targets  and
+[1990/2585] Validated safety, diversity) under each principle. A total of 98 mandatory i.e. essential , and 42 leadership
+[2000/2585] Validated compared across sectors. The BRSR Core covers nine ESG performance attributes , include :
+[2010/2585] Validated • Business Openness  – Transparency in governance, anti -bribery systems, board
+[2020/2585] Validated developing countries of the Indian
+[2030/2585] Validated to companies uploading their metadata on the NSE and BSE websites via XBRL taxonomy,
+[2040/2585] Validated Content Analysis
+[2050/2585] Validated Section A of the BRSR  captures general information  of the company  & highlights strategic
+[2060/2585] Validated Industrial & Manufacturing
+[2070/2585] Validated In India, SEBI has well -articulated the structure and content
+[2080/2585] Validated mandatory requirements. Within the top 250 companies, over 80 have linked ESG
+[2090/2585] Validated ensure that businesses embed ESG across all aspects , from supply chains and employee
+[2100/2585] Validated Principle 7  Responsible Advocacy & Policy Engagement  Governance (G)
+[2110/2585] Validated directly linked to operational efficiency and carbon emissions. Also, the carbon footprint
+[2120/2585] Validated reported Scope 1 & 2 emissions, reflecting growing alignment, awareness , and compliance.
+[2130/2585] Validated showed stronger compliance with most reporting against waste management practices. On
+[2140/2585] Validated 4 (stakeholder engagement), 5 (human rights), and 8 (inclusive growth), emphasize the need
+[2150/2585] Validated • Occupational Health & Safety (OHS) Performance:  Employee well -being is one of the
+[2160/2585] Validated • Inclusive Sourcing from MSMEs :
+[2170/2585] Validated or a lack of inclusive sourcing frameworks.
+[2180/2585] Validated trust and credibility in  non-financial  disclosures. In FY 2023 –24, around 162 of the top 1,000
+[2190/2585] Validated Logistics and Transportation. In addition, i nconsistent disclosure practices further hinder
+[2200/2585] Validated 4.4 BRSR Core  and extension to  Value Chain
+[2210/2585] Validated and sales  (by value) ].  However, companies may limit disclosure of the value chain to cover
+[2220/2585] Validated • Risk mitigation from environmental and labour violations.
+[2230/2585] Validated critical gaps persist at the organizational level  - primarily
+[2240/2585] Validated corporate ESG performance, enhance transparency, and promote employment -linked
+[2250/2585] Validated priority ESG indicators, improving credibility with stakeholders and rating agencies.
+[2260/2585] Validated 5. Strengthen ESG Governance  – Build ESG audit and monitoring systems, designate
+[2270/2585] Validated Chapter 5 - Role of Panchamrit  & Industry Specific
+[2280/2585] Validated as the energy sector (responsible for around 75% of India’s GHG
+[2290/2585] Validated 5.1 Transitioning to a  Net Zero Economy: Renewable Energy and Other Instruments
+[2300/2585] Validated of India’s total emissions. India has already installed over 125 GW of solar and wind capacity
+[2310/2585] Validated India is also investing in green hydrogen (5 MTPA target by 2030), PLI schemes, and nature -
+[2320/2585] Validated potential. Globally, the real estate and construction sector
+[2330/2585] Validated launched by CII, contextualizes green building practices for Indian climate zones and
+[2340/2585] Validated Another critical and consumer -heavy sector for India , with the global economic  context , is the
+[2350/2585] Validated biodiversity audits and environmental due diligence remain under -addressed.
+[2360/2585] Validated year CAGR). As of 2025, the total sustainability - and climate -based bond market exceeded
+[2370/2585] Validated • Project Evaluation and Selection  – Issuers must outline clear environmental objectives,
+[2380/2585] Validated accountability.
+[2390/2585] Validated 5.6 Role  of ESG Consulting in Driving Investor -Centric Sustainability
+[2400/2585] Validated beginning with ESG readiness & gap assessments, materiality assessment, framework
+[2410/2585] Validated Chapter 6 - Conclusion : India  & Sustainability
+[2420/2585] Validated frameworks. India has already demonstrated its leadership in environmental resilience by its
+[2430/2585] Validated prioritized such as sustainable finance, sustainable agriculture, lifecycle assessment,
+[2440/2585] Validated responsible investment, India’s model of adaptive, multi -stakeholder sus tainability offers
+[2450/2585] Validated SDGs  Sustainable Development
+[2460/2585] Validated LTIFR  Lost Time Injury Frequency
+[2470/2585] Validated SLBs  Sustainability -Linked Bonds  LSEG  London Stock Exchange Group
+[2480/2585] Validated CSRD  Corporate Sustainability
+[2490/2585] Validated Sustainability Reporting  CIBJO  Confédération Internationale de la Bijouterie,
+[2500/2585] Validated Pune
+[2510/2585] Validated 45, Museum  Road
+[2520/2585] Validated Navi Mumbai - 400 705
+[2530/2585] Validated R.A. Puram,  Chennai  - 600 028 Hyderabad
+[2540/2585] Validated Ichhapore -2, Surat  - 394 510 Pune
+[2550/2585] Validated 101/102, 1st Floor, UDB Tower,
+[2560/2585] Validated F: (91-22) 6108 5556/ 2287 5771
+[2570/2585] Validated RSM  Astute  Consulting  Pvt. Ltd. (Including  its affiliates)  is a member  of the RSM  network  and trades  as RSM . RSM  is the trading  name  used  by the
+[2580/2585] Validated Publication  should  be regarded  as our opinion  and facts  of each  case  will need  to be analyzed  to ascertain  thereof  and appropriate  professional
+Validation complete. Results saved to /Users/mkazi/Open-Universe/company_emails_collection/VALIDATED/validated_results.json

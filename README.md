@@ -1,0 +1,135 @@
+# Company Emails Collection
+
+Automated intelligence-driven outreach pipeline for generating mini audits, drafting personalized outbound emails, validating content quality, and dispatching via SMTP with operational safeguards.
+
+## Why This Repository Exists
+
+This project streamlines B2B outreach operations by combining:
+
+- company intelligence normalization
+- template-driven mini audits + outreach drafts
+- pre-send quality and diligence gating
+- SMTP dispatch with send-state tracking
+- IMAP sync to prevent duplicate outreach
+
+## Key Features
+
+- Structured intelligence schema and normalization workflow
+- Batch orchestration for outreach/audit generation
+- Content diligence checks before sending
+- Recipient precision ranking and email target filtering
+- Run-state summaries for orchestration and dispatch
+- Retry queue + telemetry for dispatch operations
+
+## Repository Layout
+
+```text
+company_emails_collection/
+├── intelligence_pipeline/
+│   ├── company_intelligence.json
+│   ├── harvest_intelligence.py
+│   ├── normalize_intelligence.py
+│   ├── orchestrate_pipeline.py
+│   ├── dispatch_emails.py
+│   ├── intelligence_schema.py
+│   ├── pipeline_paths.py
+│   ├── pipeline_quality.py
+│   ├── outreach_template.md
+│   ├── mini_audit_template.md
+│   ├── layers/
+│   ├── outreach_drafts/
+│   ├── mini_audits/
+│   ├── sent_drafts/
+│   └── run_state/
+├── VALIDATED/
+├── check_imap.py
+├── extract_company_data.py
+├── update_email.py
+├── test_gws.py
+├── .env.example
+└── docs/
+```
+
+## Quick Start
+
+### 1) Prerequisites
+
+- Python 3.11+
+- SMTP/IMAP credentials for your sending mailbox
+
+### 2) Configure Environment
+
+Copy and fill environment variables:
+
+```bash
+cp .env.example .env
+```
+
+Required values typically include:
+
+- `SMTP_SENDER_EMAIL`
+- `SMTP_APP_PASSWORD`
+- `IMAP_HOST`
+- `IMAP_PORT`
+- `IMAP_USERNAME`
+- `IMAP_PASSWORD`
+
+### 3) Pipeline Commands
+
+Normalize intelligence records:
+
+```bash
+python3 intelligence_pipeline/normalize_intelligence.py
+```
+
+Generate next outreach batch:
+
+```bash
+python3 intelligence_pipeline/orchestrate_pipeline.py --batch-size 100
+```
+
+Dry-run dispatch (safe):
+
+```bash
+python3 intelligence_pipeline/dispatch_emails.py --sleep-seconds 0
+```
+
+Live dispatch:
+
+```bash
+python3 intelligence_pipeline/dispatch_emails.py --send --sleep-seconds 3
+```
+
+Sync sent mailbox to avoid duplicate outreach:
+
+```bash
+python3 check_imap.py --scan-limit 200
+```
+
+## Operational Notes
+
+- `intelligence_pipeline/run_state/` stores transient telemetry and lock files.
+- Dispatch may be blocked by provider send limits (`450 4.7.1`) and should be retried after quota reset.
+- Keep `.env` local; it is intentionally ignored by git.
+
+## Data and Compliance
+
+- Treat contact/company datasets as sensitive operational data.
+- Review outreach content and applicable email compliance requirements before live sends.
+
+## Development Hygiene
+
+Recommended local quality checks:
+
+```bash
+python3 -m py_compile intelligence_pipeline/intelligence_schema.py \
+  intelligence_pipeline/harvest_intelligence.py \
+  intelligence_pipeline/orchestrate_pipeline.py \
+  intelligence_pipeline/dispatch_emails.py \
+  intelligence_pipeline/normalize_intelligence.py \
+  check_imap.py extract_company_data.py update_email.py
+```
+
+## License
+
+Internal/Private use unless explicitly relicensed.

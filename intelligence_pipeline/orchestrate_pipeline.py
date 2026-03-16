@@ -1,0 +1,462 @@
+import argparse
+import json
+import logging
+import re
+import time
+from datetime import datetime
+from pathlib import Path
+
+try:
+    from intelligence_schema import is_record_enriched
+    from pipeline_paths import (
+        ensure_pipeline_dirs,
+        file_lock,
+        get_pipeline_paths,
+        sanitize_company_name,
+        utc_now_iso,
+        write_json,
+    )
+except ImportError:
+    from intelligence_pipeline.intelligence_schema import is_record_enriched
+    from intelligence_pipeline.pipeline_paths import (
+        ensure_pipeline_dirs,
+        file_lock,
+        get_pipeline_paths,
+        sanitize_company_name,
+        utc_now_iso,
+        write_json,
+    )
+
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+
+BLOCKED_PREFIXES = {
+    "noreply",
+    "no-reply",
+    "do-not-reply",
+    "donotreply",
+    "mailer-daemon",
+    "postmaster",
+}
+
+BLOCKED_EXACT = {
+    "address.sales",
+    "address.support",
+    "passwordreset",
+    "password_reset",
+    "email_reset",
+}
+
+BLOCKED_DOMAINS = {"leadiq.com"}
+
+ROLE_BASE_LOCALS = {
+    "info",
+    "hr",
+    "careers",
+    "support",
+    "privacy",
+    "investor",
+    "media",
+    "contact",
+    "sales",
+    "press",
+    "admin",
+    "help",
+    "webmaster",
+    "compliance",
+    "legal",
+}
+
+PLACEHOLDER_TOKENS = [
+    "[Company]",
+    "[TargetName]",
+    "[Target Emails]",
+    "[Specific Domain]",
+    "[Industry]",
+    "[Workflow Context]",
+    "[Tool/Stack]",
+    "[Software/Process]",
+    "[The Missing Gap]",
+    "[Solution 1]",
+    "[Solution 2]",
+    "[Visual Storytelling Hook]",
+    "[Date]",
+    "[Detailed description showing exactly how it fixes the gap securely and cheaply]",
+    "[Detailed description showing real-time automation or workflow improvement]",
+]
+
+
+def has_enriched_intelligence(company_record: dict) -> bool:
+    return is_record_enriched(company_record)
+
+
+def is_contact_email_usable(email_address: str) -> bool:
+    if "@" not in email_address:
+        return False
+
+    local_part, domain = email_address.lower().strip().split("@", 1)
+    if not local_part or not domain:
+        return False
+
+    if local_part in BLOCKED_EXACT:
+        return False
+    if any(local_part.startswith(prefix) for prefix in BLOCKED_PREFIXES):
+        return False
+    if domain in BLOCKED_DOMAINS:
+        return False
+
+    return True
+
+
+def score_contact_email(email_address: str) -> int:
+    if not is_contact_email_usable(email_address):
+        return -1000
+
+    local_part, domain = email_address.lower().strip().split("@", 1)
+    score = 0
+
+    if local_part in ROLE_BASE_LOCALS:
+        score -= 25
+    if len(local_part) == 1:
+        score -= 40
+    if re.search(r"(jdoe|doej|first\\.last|firstname|lastname|janedoe)", local_part):
+        score -= 40
+
+    if "." in local_part and not local_part.startswith("info"):
+        score += 18
+    if "_" in local_part or "-" in local_part:
+        score += 5
+    if re.search(r"[a-z]{3,}[.\-_][a-z]{3,}", local_part):
+        score += 15
+    if local_part.isalpha() and len(local_part) >= 6:
+        score += 12
+    if domain and domain not in {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com"}:
+        score += 8
+
+    return score
+
+
+def select_target_emails(emails: list[str], limit: int = 3) -> list[str]:
+    filtered = [email.strip().lower() for email in emails if isinstance(email, str) and email.strip()]
+    deduped = list(dict.fromkeys(filtered))
+
+    scored = [(score_contact_email(email), email) for email in deduped]
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+
+    selected: list[str] = []
+    for score, email in scored:
+        if score < -100:
+            continue
+        selected.append(email)
+        if len(selected) >= limit:
+            break
+    return selected
+
+
+def derive_target_name(company_name: str, selected_emails: list[str]) -> str:
+    if not selected_emails:
+        return f"{company_name} Team"
+
+    local_part = selected_emails[0].split("@", 1)[0].lower()
+    if local_part in ROLE_BASE_LOCALS or len(local_part) <= 1:
+        return f"{company_name} Team"
+
+    cleaned = re.sub(r"[^a-zA-Z._-]", "", local_part)
+    cleaned = cleaned.replace("_", " ").replace("-", " ").replace(".", " ").strip()
+    if not cleaned:
+        return f"{company_name} Team"
+
+    words = [word.capitalize() for word in cleaned.split() if word]
+    if not words:
+        return f"{company_name} Team"
+
+    return " ".join(words[:2])
+
+
+def synthesize_analysis(company_name: str, company_record: dict) -> dict:
+    identity = company_record.get("identity_layer", {})
+    tech_dna = company_record.get("tech_dna_layer", {})
+    operations = company_record.get("operations_layer", {})
+    ai_engine = company_record.get("ai_opportunity_engine", {})
+
+    industry = identity.get("industry", "General Enterprise")
+    workflow_context = ", ".join(operations.get("observed_workflows", [])[:2])
+    if not workflow_context:
+        workflow_context = "cross-functional operations and delivery"
+
+    stack_signals: list[str] = []
+    for key in ["frontend", "backend", "cloud_infra", "crm_tools", "marketing_tools", "security_and_auth"]:
+        values = tech_dna.get(key, [])
+        if values:
+            stack_signals.extend(values[:2])
+    tool_stack = ", ".join(dict.fromkeys(stack_signals))
+    if not tool_stack:
+        tool_stack = "legacy SaaS and fragmented internal tools"
+
+    identified_gaps = ai_engine.get("identified_gaps", [])
+    proposed = ai_engine.get("proposed_agentic_solutions", [])
+
+    gap = identified_gaps[0] if identified_gaps else "Workflow routing and handoffs are fragmented across teams"
+    solution_1 = (
+        proposed[0]
+        if len(proposed) >= 1
+        else "Deploy autonomous routing agents to unify cross-team workflow execution"
+    )
+    solution_2 = (
+        proposed[1]
+        if len(proposed) >= 2
+        else "Introduce AI-driven exception handling to reduce manual cycles and SLA risk"
+    )
+
+    summary = operations.get("product_summary", "")
+    summary_fragment = summary[:160] if summary else f"{company_name} operating in {industry}"
+
+    return {
+        "industry": industry,
+        "workflow_context": workflow_context,
+        "tool_stack": tool_stack,
+        "software_process": "legacy workflow and data routing workflows",
+        "gap": gap,
+        "solution_1": solution_1,
+        "solution_2": solution_2,
+        "solution_1_detail": (
+            "This introduces policy-based execution with full auditability so each autonomous action is traceable "
+            "and compliance-safe."
+        ),
+        "solution_2_detail": (
+            "This automates repetitive operational handoffs, reducing delays and improving quality at each decision point."
+        ),
+        "visual_hook": (
+            "A modern AI operations cockpit that turns fragmented updates into a single, real-time narrative for teams"
+        ),
+        "summary_fragment": summary_fragment,
+    }
+
+
+def fill_template(
+    template_text: str,
+    company_name: str,
+    target_name: str,
+    target_emails: str,
+    analysis: dict,
+    today_date: str,
+) -> str:
+    replacements = {
+        "[Company]": company_name,
+        "[TargetName]": target_name,
+        "[Target Emails]": target_emails,
+        "[Specific Domain]": analysis["industry"],
+        "[Industry]": analysis["industry"],
+        "[Workflow Context]": analysis["workflow_context"],
+        "[Tool/Stack]": analysis["tool_stack"],
+        "[Software/Process]": analysis["software_process"],
+        "[The Missing Gap]": analysis["gap"],
+        "[Solution 1]": analysis["solution_1"],
+        "[Solution 2]": analysis["solution_2"],
+        "[Visual Storytelling Hook]": analysis["visual_hook"],
+        "[Date]": today_date,
+        "[Detailed description showing exactly how it fixes the gap securely and cheaply]": analysis[
+            "solution_1_detail"
+        ],
+        "[Detailed description showing real-time automation or workflow improvement]": analysis[
+            "solution_2_detail"
+        ],
+    }
+
+    draft = template_text
+    for placeholder, value in replacements.items():
+        draft = draft.replace(placeholder, value)
+
+    for unresolved in PLACEHOLDER_TOKENS:
+        if unresolved in draft:
+            raise ValueError(f"Unresolved template token: {unresolved}")
+
+    return draft
+
+
+def generate_documents(
+    company_name: str,
+    target_emails: list[str],
+    company_record: dict,
+    outreach_template: str,
+    audit_template: str,
+    outreach_dir: Path,
+    audits_dir: Path,
+) -> tuple[Path, Path]:
+    analysis = synthesize_analysis(company_name, company_record)
+
+    safe_company_name = sanitize_company_name(company_name)
+    target_emails_value = ", ".join(target_emails)
+    target_name = derive_target_name(company_name, target_emails)
+    today_date = datetime.now().strftime("%B %d, %Y")
+
+    outreach_content = fill_template(
+        outreach_template,
+        company_name,
+        target_name,
+        target_emails_value,
+        analysis,
+        today_date,
+    )
+    audit_content = fill_template(
+        audit_template,
+        company_name,
+        target_name,
+        target_emails_value,
+        analysis,
+        today_date,
+    )
+
+    outreach_path = outreach_dir / f"{safe_company_name}_outreach.md"
+    audit_path = audits_dir / f"{safe_company_name}_mini_audit.md"
+
+    outreach_path.write_text(outreach_content, encoding="utf-8")
+    audit_path.write_text(audit_content, encoding="utf-8")
+
+    logging.info("Generated outreach and audit for %s", company_name)
+    return outreach_path, audit_path
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Generate outreach drafts and mini audits")
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=45,
+        help="Maximum number of company document pairs to generate",
+    )
+    parser.add_argument(
+        "--summary-path",
+        type=str,
+        default="",
+        help="Optional path for run summary JSON",
+    )
+    parser.add_argument(
+        "--allow-pending-intelligence",
+        action="store_true",
+        help="Allow draft generation for records that are not enriched yet",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    paths = get_pipeline_paths()
+    ensure_pipeline_dirs(paths)
+
+    if args.batch_size <= 0:
+        logging.error("--batch-size must be greater than 0")
+        return
+
+    started_at = utc_now_iso()
+    started_time = time.time()
+    lock_path = paths.run_state_dir / "orchestrate.lock"
+
+    summary_path = (
+        Path(args.summary_path).expanduser().resolve()
+        if args.summary_path
+        else paths.run_state_dir / "orchestrate_last_run.json"
+    )
+
+    summary = {
+        "started_at": started_at,
+        "completed_at": None,
+        "duration_seconds": 0,
+        "status": "failed",
+        "batch_size": args.batch_size,
+        "allow_pending_intelligence": args.allow_pending_intelligence,
+        "generated_pairs": 0,
+        "skipped_missing_intelligence": 0,
+        "skipped_pending_intelligence": 0,
+        "skipped_sent": 0,
+        "skipped_existing_draft": 0,
+        "skipped_no_usable_email": 0,
+        "errors": [],
+    }
+
+    try:
+        with file_lock(lock_path):
+            with paths.company_data_path.open("r", encoding="utf-8") as file:
+                company_data = json.load(file)
+
+            with paths.intelligence_path.open("r", encoding="utf-8") as file:
+                intelligence_data = json.load(file)
+
+            outreach_template = paths.outreach_template_path.read_text(encoding="utf-8")
+            audit_template = paths.mini_audit_template_path.read_text(encoding="utf-8")
+
+            logging.info("Starting orchestration pipeline for %s companies", len(company_data))
+
+            generated_count = 0
+            skipped_missing_intelligence = 0
+            skipped_pending_intelligence = 0
+            skipped_sent = 0
+            skipped_existing_draft = 0
+            skipped_no_usable_email = 0
+
+            for company_name, emails in company_data.items():
+                company_record = intelligence_data.get(company_name)
+                if not company_record:
+                    skipped_missing_intelligence += 1
+                    continue
+
+                if not args.allow_pending_intelligence and not has_enriched_intelligence(company_record):
+                    skipped_pending_intelligence += 1
+                    continue
+
+                safe_company_name = sanitize_company_name(company_name)
+                sent_path = paths.sent_dir / f"{safe_company_name}_outreach.md"
+                draft_path = paths.outreach_dir / f"{safe_company_name}_outreach.md"
+
+                if sent_path.exists():
+                    skipped_sent += 1
+                    continue
+
+                if draft_path.exists():
+                    skipped_existing_draft += 1
+                    continue
+
+                intelligence_emails = company_record.get("contact_layer", {}).get("emails", [])
+                selected_emails = select_target_emails(intelligence_emails or emails)
+                if not selected_emails:
+                    skipped_no_usable_email += 1
+                    continue
+
+                try:
+                    generate_documents(
+                        company_name,
+                        selected_emails,
+                        company_record,
+                        outreach_template,
+                        audit_template,
+                        paths.outreach_dir,
+                        paths.audits_dir,
+                    )
+                except Exception as error:  # noqa: BLE001
+                    summary["errors"].append(f"{company_name}:{error}")
+                    continue
+
+                generated_count += 1
+                if generated_count >= args.batch_size:
+                    break
+
+            summary["generated_pairs"] = generated_count
+            summary["skipped_missing_intelligence"] = skipped_missing_intelligence
+            summary["skipped_pending_intelligence"] = skipped_pending_intelligence
+            summary["skipped_sent"] = skipped_sent
+            summary["skipped_existing_draft"] = skipped_existing_draft
+            summary["skipped_no_usable_email"] = skipped_no_usable_email
+            summary["status"] = "success"
+
+            logging.info("Orchestration complete. %s pairs generated.", generated_count)
+    except Exception as error:  # noqa: BLE001
+        logging.error("Orchestration failed: %s", error)
+        summary["errors"].append(str(error))
+    finally:
+        summary["completed_at"] = utc_now_iso()
+        summary["duration_seconds"] = round(time.time() - started_time, 3)
+        write_json(summary_path, summary)
+
+
+if __name__ == "__main__":
+    main()

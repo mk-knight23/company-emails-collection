@@ -1,0 +1,372 @@
+import argparse
+import json
+import logging
+import os
+import re
+import shutil
+import smtplib
+import time
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+try:
+    from pipeline_paths import ensure_pipeline_dirs, file_lock, get_pipeline_paths, utc_now_iso, write_json
+    from pipeline_quality import rank_target_emails, run_draft_diligence
+except ImportError:
+    from intelligence_pipeline.pipeline_paths import (
+        ensure_pipeline_dirs,
+        file_lock,
+        get_pipeline_paths,
+        utc_now_iso,
+        write_json,
+    )
+    from intelligence_pipeline.pipeline_quality import rank_target_emails, run_draft_diligence
+
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+
+TRANSIENT_SMTP_CODES = {421, 450, 451, 452, 454}
+
+
+def load_credentials() -> tuple[str | None, str | None]:
+    load_dotenv()
+    smtp_user = os.getenv("SMTP_SENDER_EMAIL")
+    smtp_password = os.getenv("SMTP_APP_PASSWORD")
+    return smtp_user, smtp_password
+
+
+def parse_draft(filepath: Path) -> tuple[list[str] | None, str | None, str | None, str | None]:
+    content = filepath.read_text(encoding="utf-8")
+
+    target_emails_match = re.search(r"\*\*Target Emails\*\*: `(.*?)`", content)
+    subject_match = re.search(r"\*\*Subject\*\*: (.*)", content)
+
+    if not target_emails_match or not subject_match:
+        logging.error("Failed to parse metadata from %s", filepath)
+        return None, None, None, None
+
+    emails_text = target_emails_match.group(1).strip()
+    all_emails = [
+        email.strip()
+        for email in emails_text.split(",")
+        if email.strip() and "pending_discovery" not in email.strip()
+    ]
+
+    ranked_targets = rank_target_emails(all_emails, limit=3)
+    target_emails = [ranked_targets[0]] if ranked_targets else []
+
+    subject = subject_match.group(1).strip()
+
+    body_start_index: int | None = None
+    for line in content.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("**Target Emails**:") or stripped.startswith("**Subject**:"):
+            continue
+
+        body_start_index = content.find(line)
+        break
+
+    if body_start_index is None:
+        logging.error("Failed to locate body content in %s", filepath)
+        return None, None, None, None
+
+    raw_markdown_body = content[body_start_index:]
+
+    return target_emails, subject, raw_markdown_body, content
+
+
+def markdown_to_html(markdown_body: str) -> str:
+    html_body = markdown_body.replace("\n", "<br>")
+    html_body = re.sub(r"\*\*([^*]+)\*\*", r"<b>\\1</b>", html_body)
+    html_body = re.sub(r"(?:^|<br>)[•\-\*]\s+(.*?)(?=<br>|$)", r"<ul><li>\\1</li></ul>", html_body)
+    html_body = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"<a href=\"\\2\">\\1</a>", html_body)
+    return html_body
+
+
+def classify_smtp_failure(error: Exception) -> str:
+    if isinstance(error, smtplib.SMTPResponseException):
+        code = int(getattr(error, "smtp_code", 0) or 0)
+        if code in TRANSIENT_SMTP_CODES:
+            return f"smtp_transient_{code}"
+        return f"smtp_permanent_{code}"
+
+    message = str(error).lower()
+    if "rate" in message or "throttle" in message or "temporar" in message:
+        return "smtp_transient_unknown"
+    return "smtp_error"
+
+
+def dispatch_email_smtp(
+    smtp_user: str,
+    smtp_password: str,
+    to_emails: list[str],
+    subject: str,
+    markdown_body: str,
+    filepath: Path,
+    sent_dir: Path,
+    dry_run: bool = True,
+) -> tuple[bool, str]:
+    if not to_emails:
+        return False, "no_valid_targets"
+
+    html_body = markdown_to_html(markdown_body)
+
+    message = MIMEMultipart("alternative")
+    message["Subject"] = subject
+    message["From"] = smtp_user
+    message["To"] = ", ".join(to_emails)
+    message.attach(MIMEText(markdown_body, "plain"))
+    message.attach(MIMEText(html_body, "html"))
+
+    if dry_run:
+        logging.info("--- DRY RUN DISPATCH (SMTP) ---")
+        logging.info("To: %s", message["To"])
+        logging.info("Subject: %s", message["Subject"])
+        logging.info("Body Preview: %s...", html_body[:200])
+        logging.info("--- END DRY RUN ---")
+        return True, "dry_run"
+
+    try:
+        logging.info("Connecting to SMTP server to send to %s", message["To"])
+        with smtplib.SMTP_SSL("mail.privateemail.com", 465) as server:
+            server.login(smtp_user, smtp_password)
+            server.sendmail(smtp_user, to_emails, message.as_string())
+
+        shutil.move(str(filepath), str(sent_dir / filepath.name))
+        logging.info("Email dispatched and archived: %s", filepath.name)
+        return True, "sent"
+    except Exception as error:  # noqa: BLE001
+        status = classify_smtp_failure(error)
+        logging.error("SMTP dispatch failed for %s: %s", to_emails[0], error)
+        return False, status
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Dispatch outreach drafts via SMTP")
+    parser.add_argument("--send", action="store_true", help="Execute real SMTP dispatch")
+    parser.add_argument(
+        "--sleep-seconds",
+        type=float,
+        default=20.0,
+        help="Delay between draft sends",
+    )
+    parser.add_argument(
+        "--max-retries",
+        type=int,
+        default=2,
+        help="Maximum retries for transient SMTP failures",
+    )
+    parser.add_argument(
+        "--initial-backoff-seconds",
+        type=float,
+        default=25.0,
+        help="Initial backoff for transient SMTP retries",
+    )
+    parser.add_argument(
+        "--only-retry-queue",
+        action="store_true",
+        help="Process only drafts currently in the retry queue",
+    )
+    parser.add_argument(
+        "--max-drafts",
+        type=int,
+        default=0,
+        help="Optional limit on number of drafts to process this run",
+    )
+    parser.add_argument(
+        "--skip-diligence",
+        action="store_true",
+        help="Bypass content diligence checks before sending",
+    )
+    parser.add_argument(
+        "--summary-path",
+        type=str,
+        default="",
+        help="Optional path for run summary JSON",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    paths = get_pipeline_paths()
+    ensure_pipeline_dirs(paths)
+
+    started_at = utc_now_iso()
+    started_time = time.time()
+    lock_path = paths.run_state_dir / "dispatch.lock"
+    retry_queue_path = paths.run_state_dir / "dispatch_retry_queue.json"
+    diligence_log_path = paths.run_state_dir / "dispatch_diligence_log.json"
+
+    summary_path = (
+        Path(args.summary_path).expanduser().resolve()
+        if args.summary_path
+        else paths.run_state_dir / "dispatch_last_run.json"
+    )
+
+    summary = {
+        "started_at": started_at,
+        "completed_at": None,
+        "duration_seconds": 0,
+        "status": "failed",
+        "mode": "live" if args.send else "dry_run",
+        "processed": 0,
+        "sent_or_simulated": 0,
+        "retried": 0,
+        "queued_for_retry": 0,
+        "skipped_parse_failure": 0,
+        "skipped_no_target": 0,
+        "skipped_diligence": 0,
+        "failed_dispatch": 0,
+        "errors": [],
+    }
+
+    smtp_user, smtp_password = load_credentials()
+
+    if args.send and (not smtp_user or not smtp_password):
+        logging.error("Live dispatch requested but SMTP credentials are missing in environment")
+        summary["errors"].append("missing_smtp_credentials")
+        summary["completed_at"] = utc_now_iso()
+        summary["duration_seconds"] = round(time.time() - started_time, 3)
+        write_json(summary_path, summary)
+        return
+
+    smtp_user = smtp_user or "dry-run@example.com"
+    smtp_password = smtp_password or ""
+
+    retry_queue: dict[str, dict] = {}
+    if retry_queue_path.exists():
+        try:
+            with retry_queue_path.open("r", encoding="utf-8") as file:
+                retry_queue = json.load(file)
+        except Exception:  # noqa: BLE001
+            retry_queue = {}
+
+    diligence_log: dict[str, dict] = {}
+    if diligence_log_path.exists():
+        try:
+            with diligence_log_path.open("r", encoding="utf-8") as file:
+                diligence_log = json.load(file)
+        except Exception:  # noqa: BLE001
+            diligence_log = {}
+
+    try:
+        with file_lock(lock_path):
+            if not paths.outreach_dir.exists():
+                raise FileNotFoundError(f"Drafts directory not found: {paths.outreach_dir}")
+
+            draft_files = sorted(paths.outreach_dir.glob("*_outreach.md"))
+            if args.only_retry_queue:
+                queued_names = set(retry_queue.keys())
+                draft_files = [draft for draft in draft_files if draft.name in queued_names]
+
+            if args.max_drafts > 0:
+                draft_files = draft_files[: args.max_drafts]
+
+            for draft_path in draft_files:
+                summary["processed"] += 1
+                logging.info("Processing payload: %s", draft_path.name)
+
+                to_emails, subject, body, raw_content = parse_draft(draft_path)
+                if to_emails is None or subject is None or body is None or raw_content is None:
+                    summary["skipped_parse_failure"] += 1
+                    continue
+
+                if not to_emails:
+                    logging.warning("No allowed target emails for %s", draft_path.name)
+                    summary["skipped_no_target"] += 1
+                    continue
+
+                diligence = run_draft_diligence(subject, body, raw_content)
+                diligence_log[draft_path.name] = {
+                    "checked_at": utc_now_iso(),
+                    "issues": diligence.issues,
+                    "warnings": diligence.warnings,
+                    "target": to_emails[0],
+                }
+
+                if diligence.issues and not args.skip_diligence:
+                    summary["skipped_diligence"] += 1
+                    summary["errors"].append(f"{draft_path.name}:diligence_failed")
+                    logging.warning("Diligence blocked send for %s: %s", draft_path.name, ",".join(diligence.issues))
+                    continue
+
+                attempts = 0
+                backoff = max(1.0, args.initial_backoff_seconds)
+                sent = False
+                final_status = "smtp_error"
+
+                while attempts <= max(0, args.max_retries):
+                    ok, status = dispatch_email_smtp(
+                        smtp_user,
+                        smtp_password,
+                        to_emails,
+                        subject,
+                        body,
+                        draft_path,
+                        paths.sent_dir,
+                        dry_run=not args.send,
+                    )
+
+                    if ok:
+                        summary["sent_or_simulated"] += 1
+                        sent = True
+                        final_status = status
+                        retry_queue.pop(draft_path.name, None)
+                        break
+
+                    final_status = status
+                    if not status.startswith("smtp_transient"):
+                        break
+
+                    attempts += 1
+                    if attempts > args.max_retries:
+                        break
+
+                    summary["retried"] += 1
+                    logging.warning(
+                        "Transient SMTP failure for %s. Retrying in %.1f seconds (attempt %s/%s).",
+                        draft_path.name,
+                        backoff,
+                        attempts,
+                        args.max_retries,
+                    )
+                    time.sleep(backoff)
+                    backoff = min(backoff * 2, 300.0)
+
+                if not sent:
+                    summary["failed_dispatch"] += 1
+                    summary["errors"].append(f"{draft_path.name}:{final_status}")
+
+                    if final_status.startswith("smtp_transient"):
+                        retry_entry = retry_queue.get(draft_path.name, {})
+                        retry_entry["attempts"] = int(retry_entry.get("attempts", 0)) + attempts + 1
+                        retry_entry["last_status"] = final_status
+                        retry_entry["last_attempt_at"] = utc_now_iso()
+                        retry_entry["next_retry_after_seconds"] = min(backoff, 300.0)
+                        retry_queue[draft_path.name] = retry_entry
+                        summary["queued_for_retry"] += 1
+
+                if args.sleep_seconds > 0:
+                    logging.info("Sleeping %.1f seconds to respect send limits", args.sleep_seconds)
+                    time.sleep(args.sleep_seconds)
+
+            summary["status"] = "success"
+    except Exception as error:  # noqa: BLE001
+        logging.error("Dispatch pipeline failed: %s", error)
+        summary["errors"].append(str(error))
+    finally:
+        summary["completed_at"] = utc_now_iso()
+        summary["duration_seconds"] = round(time.time() - started_time, 3)
+        write_json(retry_queue_path, retry_queue)
+        write_json(diligence_log_path, diligence_log)
+        write_json(summary_path, summary)
+
+
+if __name__ == "__main__":
+    main()
