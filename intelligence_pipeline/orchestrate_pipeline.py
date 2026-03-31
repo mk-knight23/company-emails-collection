@@ -30,6 +30,137 @@ except ImportError:
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
+_PENDING_INDUSTRY_MARKERS = ("pending", "awaiting", "unknown", "tbd")
+
+_COMPANY_NAME_INDUSTRY_KEYWORDS: dict[str, list[str]] = {
+    "Healthcare & Life Sciences": ["health", "pharma", "bio", "medical", "therapeutics", "clinical", "care"],
+    "Financial Services": ["bank", "capital", "insurance", "financial", "invest", "wealth", "payment", "credit"],
+    "Energy & Utilities": ["energy", "oil", "gas", "power", "utility", "electric", "pipeline", "solar"],
+    "Retail & Consumer": ["retail", "consumer", "brands", "food", "beverage", "apparel", "store", "market"],
+    "Manufacturing & Industrial": ["manufacturing", "industrial", "aerospace", "defense", "auto", "materials", "steel"],
+    "Technology & Software": ["tech", "software", "digital", "systems", "data", "cloud", "cyber", "platform"],
+}
+
+_INDUSTRY_GAPS: dict[str, str] = {
+    "Technology & Software": "Feature rollout and customer feedback loops are fragmented across tools.",
+    "Financial Services": "Manual compliance checks and review handoffs slow decision cycles.",
+    "Healthcare & Life Sciences": "Care and operations coordination creates high context-switch overhead.",
+    "Manufacturing & Industrial": "Planning and exception management are spread across disconnected systems.",
+    "Retail & Consumer": "Campaign, inventory, and service workflows are not orchestrated in real time.",
+    "Energy & Utilities": "Asset and workflow visibility is delayed by siloed operational data.",
+    "General Enterprise": "Cross-functional workflow execution is fragmented and manual.",
+}
+
+_INDUSTRY_SOLUTIONS: dict[str, list[str]] = {
+    "Technology & Software": [
+        "Introduce an AI triage layer to route product, support, and engineering signals to the right squads.",
+        "Deploy autonomous workflow agents for release coordination and post-release QA.",
+    ],
+    "Financial Services": [
+        "Deploy policy-aware review agents that pre-validate cases before analyst escalation.",
+        "Automate document and workflow orchestration with auditable, fail-closed execution paths.",
+    ],
+    "Healthcare & Life Sciences": [
+        "Implement secure care-ops copilots for intake, routing, and exception reduction.",
+        "Automate repetitive administrative workflows with compliant traceability built in.",
+    ],
+    "Manufacturing & Industrial": [
+        "Use AI agents to synchronize planning, supply updates, and issue response workflows.",
+        "Add predictive exception handling to reduce manual intervention in operations.",
+    ],
+    "Retail & Consumer": [
+        "Unify campaign, inventory, and service workflows using autonomous orchestration agents.",
+        "Enable real-time merchandising and support routing with AI decision policies.",
+    ],
+    "Energy & Utilities": [
+        "Create AI workflow dispatchers for operations events and compliance tracking.",
+        "Automate recurring field and service coordination with intelligent scheduling agents.",
+    ],
+    "General Enterprise": [
+        "Implement cross-tool autonomous workflow routing to eliminate manual handoffs.",
+        "Introduce AI-driven exception handling and SLA monitoring for core operations.",
+    ],
+}
+
+
+def _classify_industry_from_name(company_name: str) -> str:
+    """Classify industry using company name keywords only (no HTTP required)."""
+    lowered = company_name.lower()
+    for industry, keywords in _COMPANY_NAME_INDUSTRY_KEYWORDS.items():
+        if any(kw in lowered for kw in keywords):
+            return industry
+    return "General Enterprise"
+
+
+def _infer_primary_domain_from_emails(emails: list[str]) -> str | None:
+    counts: dict[str, int] = {}
+    for email in emails:
+        if "@" not in email:
+            continue
+        domain = email.split("@", 1)[1].strip().lower()
+        if domain in {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "leadiq.com"}:
+            continue
+        counts[domain] = counts.get(domain, 0) + 1
+    if not counts:
+        return None
+    return max(counts, key=lambda d: counts[d])
+
+
+def _build_fallback_intelligence_record(company_name: str, emails: list[str]) -> dict:
+    """Create a minimal intelligence record from company name + emails with no HTTP fetch."""
+    industry = _classify_industry_from_name(company_name)
+    primary_domain = _infer_primary_domain_from_emails(emails)
+    gap = _INDUSTRY_GAPS.get(industry, _INDUSTRY_GAPS["General Enterprise"])
+    solutions = _INDUSTRY_SOLUTIONS.get(industry, _INDUSTRY_SOLUTIONS["General Enterprise"])
+    return {
+        "identity_layer": {
+            "website": f"https://{primary_domain}" if primary_domain else None,
+            "industry": industry,
+            "size_estimate": "Enterprise",
+            "funding_stage": "Established",
+            "target_customers": "B2B",
+        },
+        "tech_dna_layer": {
+            "frontend": [], "backend": [], "cloud_infra": [],
+            "crm_tools": [], "marketing_tools": [], "security_and_auth": [],
+        },
+        "operations_layer": {
+            "product_summary": f"{company_name} operating in {industry}",
+            "observed_workflows": [
+                "cross-functional workflow orchestration",
+                "data and communication routing",
+            ],
+        },
+        "ai_opportunity_engine": {
+            "status": "Synthesized from email domain signals",
+            "identified_gaps": [gap],
+            "proposed_agentic_solutions": solutions,
+            "workflow_optimization_roi": "Estimated 25-40% manual cycle-time reduction",
+            "trust_and_identity_architecture": "Policy-based, auditable autonomous agent identity",
+            "visual_storytelling_upgrade": "Journey-centric operational cockpit replacing fragmented reporting",
+        },
+        "contact_layer": {
+            "primary_domain": primary_domain,
+            "validated_emails_count": len(emails),
+            "emails": [e.strip().lower() for e in emails if isinstance(e, str) and "@" in e],
+        },
+        "research_meta": {
+            "status": "partial_enrichment",
+            "confidence": 0.38,
+            "sources": [{"type": "email_domain", "domain": primary_domain}],
+            "last_updated_at": utc_now_iso(),
+            "company_name": company_name,
+        },
+    }
+
+
+def _sanitize_industry(value: str) -> str:
+    """Return a clean industry label; replace pending/unknown values with a generic fallback."""
+    if not value or any(marker in value.lower() for marker in _PENDING_INDUSTRY_MARKERS):
+        return "Operations"
+    return value
+
+
 BLOCKED_PREFIXES = {
     "noreply",
     "no-reply",
@@ -179,7 +310,7 @@ def synthesize_analysis(company_name: str, company_record: dict) -> dict:
     operations = company_record.get("operations_layer", {})
     ai_engine = company_record.get("ai_opportunity_engine", {})
 
-    industry = identity.get("industry", "General Enterprise")
+    industry = _sanitize_industry(identity.get("industry", "General Enterprise"))
     workflow_context = ", ".join(operations.get("observed_workflows", [])[:2])
     if not workflow_context:
         workflow_context = "cross-functional operations and delivery"
@@ -397,8 +528,10 @@ def main() -> None:
             for company_name, emails in company_data.items():
                 company_record = intelligence_data.get(company_name)
                 if not company_record:
-                    skipped_missing_intelligence += 1
-                    continue
+                    if not args.allow_pending_intelligence:
+                        skipped_missing_intelligence += 1
+                        continue
+                    company_record = _build_fallback_intelligence_record(company_name, emails)
 
                 if not args.allow_pending_intelligence and not has_enriched_intelligence(company_record):
                     skipped_pending_intelligence += 1

@@ -11,8 +11,16 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 
+# Node / JS
+node_modules/
+package-lock.json
+
 # macOS artifacts
 .DS_Store
+
+# IDEs
+.idea/
+.vscode/
 
 # Runtime state and transient outputs
 intelligence_pipeline/run_state/*.lock
@@ -21,3 +29,4 @@ intelligence_pipeline/run_state/*.json
 # Temporary files
 *.tmp
 *.bak
+*.log

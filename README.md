@@ -22,6 +22,12 @@ This project streamlines B2B outreach operations by combining:
 - Retry queue + telemetry for dispatch operations
 - Governed full-pipeline runner (`scripts/run_pipeline.py`)
 
+## 🖥️ Architecture Dashboard (New)
+
+The project now includes a **Light Mode System Dashboard** (`index.html`) engineered using the `ui-ux-pro-max` architectural style. 
+- **Features**: Visualizes the pipeline data ingestion phases, details fail-closed governance, and embeds actual pipeline logic in a highly responsive glassmorphism UI.
+- **Usage**: Simply serve the root directory (`python3 -m http.server 8000`) and navigate to `http://localhost:8000/` to view the comprehensive B2B pipeline operations mapped out visually.
+
 ## Repository Layout
 
 ```text

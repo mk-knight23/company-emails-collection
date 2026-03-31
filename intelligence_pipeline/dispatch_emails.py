@@ -31,11 +31,19 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 TRANSIENT_SMTP_CODES = {421, 450, 451, 452, 454}
 
 
-def load_credentials() -> tuple[str | None, str | None]:
+# Defaults to Namecheap Private Email; override via env for any other provider
+_DEFAULT_SMTP_HOST = "mail.privateemail.com"
+_DEFAULT_SMTP_PORT = 465
+
+
+def load_credentials() -> tuple[str | None, str | None, str, int, bool]:
     load_dotenv()
     smtp_user = os.getenv("SMTP_SENDER_EMAIL")
     smtp_password = os.getenv("SMTP_APP_PASSWORD")
-    return smtp_user, smtp_password
+    smtp_host = os.getenv("SMTP_HOST", _DEFAULT_SMTP_HOST)
+    smtp_port = int(os.getenv("SMTP_PORT", str(_DEFAULT_SMTP_PORT)))
+    smtp_starttls = os.getenv("SMTP_STARTTLS", "false").lower() == "true"
+    return smtp_user, smtp_password, smtp_host, smtp_port, smtp_starttls
 
 
 def parse_draft(filepath: Path) -> tuple[list[str] | None, str | None, str | None, str | None]:
@@ -110,6 +118,9 @@ def dispatch_email_smtp(
     filepath: Path,
     sent_dir: Path,
     dry_run: bool = True,
+    smtp_host: str = _DEFAULT_SMTP_HOST,
+    smtp_port: int = _DEFAULT_SMTP_PORT,
+    smtp_starttls: bool = False,
 ) -> tuple[bool, str]:
     if not to_emails:
         return False, "no_valid_targets"
@@ -132,10 +143,20 @@ def dispatch_email_smtp(
         return True, "dry_run"
 
     try:
-        logging.info("Connecting to SMTP server to send to %s", message["To"])
-        with smtplib.SMTP_SSL("mail.privateemail.com", 465) as server:
-            server.login(smtp_user, smtp_password)
-            server.sendmail(smtp_user, to_emails, message.as_string())
+        logging.info("Connecting to SMTP server (%s:%s) to send to %s", smtp_host, smtp_port, message["To"])
+        if smtp_starttls:
+            ctx = __import__("ssl").create_default_context()
+            server_ctx = smtplib.SMTP(smtp_host, smtp_port)
+            server_ctx.ehlo()
+            server_ctx.starttls(context=ctx)
+            server_ctx.ehlo()
+            server_ctx.login(smtp_user, smtp_password)
+            server_ctx.sendmail(smtp_user, to_emails, message.as_string())
+            server_ctx.quit()
+        else:
+            with smtplib.SMTP_SSL(smtp_host, smtp_port) as server:
+                server.login(smtp_user, smtp_password)
+                server.sendmail(smtp_user, to_emails, message.as_string())
 
         shutil.move(str(filepath), str(sent_dir / filepath.name))
         logging.info("Email dispatched and archived: %s", filepath.name)
@@ -226,7 +247,9 @@ def main() -> None:
         "errors": [],
     }
 
-    smtp_user, smtp_password = load_credentials()
+    smtp_user, smtp_password, smtp_host, smtp_port, smtp_starttls = load_credentials()
+
+    logging.info("SMTP provider: %s:%s (starttls=%s)", smtp_host, smtp_port, smtp_starttls)
 
     if args.send and (not smtp_user or not smtp_password):
         logging.error("Live dispatch requested but SMTP credentials are missing in environment")
@@ -311,6 +334,9 @@ def main() -> None:
                         draft_path,
                         paths.sent_dir,
                         dry_run=not args.send,
+                        smtp_host=smtp_host,
+                        smtp_port=smtp_port,
+                        smtp_starttls=smtp_starttls,
                     )
 
                     if ok:
