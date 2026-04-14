@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Autonomous Intelligence Pipeline - Premium B2B Outreach Dashboard.">
-    <title>Antigravity | AI Outreach Ops</title>
+    <title>Antigravity | Interactive Architecture</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +12,7 @@
     <style>
         :root {
             --bg-deep: #020617;
-            --bg-surface: rgba(15, 23, 42, 0.7);
+            --bg-surface: rgba(15, 23, 42, 0.6);
             --primary: #38bdf8;
             --secondary: #818cf8;
             --accent: #22d3ee;
@@ -28,10 +27,9 @@
             --bg-surface: rgba(255, 255, 255, 0.8);
             --primary: #0ea5e9;
             --secondary: #6366f1;
-            --accent: #06b6d4;
-            --glass-border: rgba(0, 0, 0, 0.05);
             --text-heading: #0f172a;
             --text-body: #475569;
+            --glass-border: rgba(0, 0, 0, 0.05);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -42,301 +40,241 @@
             color: var(--text-body);
             line-height: 1.6;
             overflow-x: hidden;
-            min-height: 100vh;
-        }
-
-        /* Animated Mesh Gradient */
-        .mesh-gradient {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -1;
-            background: 
-                radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 100% 100%, rgba(129, 140, 248, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.05) 0%, transparent 100%);
-            animation: drift 20s ease infinite alternate;
-        }
-
-        @keyframes drift {
-            from { transform: scale(1); }
-            to { transform: scale(1.1); }
+            scroll-behavior: smooth;
         }
 
         .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
 
-        header {
-            padding: 2rem 0;
+        /* Navigation */
+        nav {
+            padding: 1.5rem 0;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            backdrop-filter: blur(10px);
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 1000;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
         }
 
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--text-heading);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
+        .logo { font-size: 1.25rem; font-weight: 800; color: var(--text-heading); display: flex; align-items: center; gap: 0.5rem; }
         .logo span { color: var(--primary); }
 
-        .btn-theme {
-            background: var(--bg-surface);
-            border: 1px solid var(--glass-border);
-            color: var(--text-heading);
-            padding: 0.5rem 1rem;
-            border-radius: 99px;
-            cursor: pointer;
-            transition: var(--transition);
-        }
+        .btn-theme { background: var(--bg-surface); border: 1px solid var(--glass-border); color: var(--text-heading); padding: 0.5rem 1rem; border-radius: 12px; cursor: pointer; }
 
-        .btn-theme:hover { background: var(--glass-border); }
-
-        /* Hero */
+        /* Hero Explainer */
         .hero { padding: 6rem 0 4rem; text-align: center; }
-        
-        .badge {
-            display: inline-block;
-            padding: 0.5rem 1.25rem;
-            background: rgba(56, 189, 248, 0.1);
-            color: var(--primary);
-            border-radius: 99px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            margin-bottom: 2rem;
-            border: 1px solid rgba(56, 189, 248, 0.2);
-        }
+        h1 { font-size: clamp(2.5rem, 8vw, 4rem); color: var(--text-heading); letter-spacing: -2px; line-height: 1.1; margin-bottom: 1.5rem; }
+        .text-gradient { background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
-        h1 {
-            font-size: clamp(3rem, 8vw, 5rem);
-            color: var(--text-heading);
-            letter-spacing: -3px;
-            line-height: 1;
-            margin-bottom: 1.5rem;
-        }
-
-        .headline-gradient {
-            background: linear-gradient(to right, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .sublead {
-            font-size: 1.25rem;
-            max-width: 700px;
-            margin: 0 auto 3rem;
-        }
-
-        /* Stats Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 4rem;
-        }
-
-        .stat-card {
-            background: var(--bg-surface);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
+        /* Interactive Pipeline Map */
+        .pipeline-map {
+            margin: 4rem 0 8rem;
+            position: relative;
             padding: 2rem;
-            border-radius: 1.5rem;
-            transition: var(--transition);
-        }
-
-        .stat-card:hover { 
-            transform: translateY(-5px);
-            border-color: var(--primary);
-        }
-
-        .stat-val { font-size: 2.5rem; font-weight: 800; color: var(--text-heading); margin-bottom: 0.25rem; }
-        .stat-label { font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
-
-        /* Feature Section */
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 2rem;
-            margin-bottom: 6rem;
-        }
-
-        .feature-card {
             background: var(--bg-surface);
             border: 1px solid var(--glass-border);
             border-radius: 2rem;
-            overflow: hidden;
-            transition: var(--transition);
+            backdrop-filter: blur(20px);
         }
 
-        .feature-card-content { padding: 2.5rem; }
-
-        .feature-icon {
-            width: 48px; height: 48px;
-            background: var(--primary);
-            border-radius: 12px;
-            margin-bottom: 1.5rem;
+        .nodes-container {
             display: flex;
-            align-items: center; height: 48px;
-            justify-content: center;
-            color: white;
-        }
-
-        .mock-email-window {
-            background: #e0f2fe;
-            border-radius: 1rem;
-            padding: 1.5rem;
-            margin-top: 2rem;
-            font-family: sans-serif;
-            color: #1e293b;
-            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-        }
-
-        .mock-card {
-            background: rgba(255,255,255,0.7);
-            border: 1px solid rgba(255,255,255,0.4);
-            border-left: 4px solid #0ea5e9;
-            padding: 1rem;
-            border-radius: 0.75rem;
-            margin-top: 1rem;
-        }
-
-        /* Timeline */
-        .timeline { margin-bottom: 6rem; }
-        .timeline-item {
-            display: flex;
-            gap: 2rem;
-            padding-bottom: 2rem;
-            border-left: 2px solid var(--glass-border);
-            margin-left: 1rem;
-            padding-left: 2rem;
+            justify-content: space-between;
+            align-items: center;
             position: relative;
+            flex-wrap: wrap;
+            gap: 2rem;
         }
 
-        .timeline-item::after {
-            content: '';
-            position: absolute;
-            left: -8px; top: 0;
-            width: 14px; height: 14px;
-            border-radius: 50%;
-            background: var(--primary);
-            box-shadow: 0 0 0 4px var(--bg-deep), 0 0 0 6px var(--primary);
-        }
-
-        .history-date { font-weight: 700; color: var(--primary); margin-bottom: 0.5rem; }
-
-        footer {
-            padding: 4rem 0;
-            border-top: 1px solid var(--glass-border);
+        .node {
+            flex: 1;
+            min-width: 180px;
+            padding: 2rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
             text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            z-index: 2;
         }
 
-        .tag {
-            padding: 0.25rem 0.75rem;
-            background: rgba(148, 163, 184, 0.1);
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 700;
+        .node:hover {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: var(--primary);
+            transform: scale(1.05);
         }
+
+        .node h4 { color: var(--text-heading); margin-bottom: 0.5rem; font-size: 1rem; }
+        .node p { font-size: 0.75rem; color: var(--text-body); }
+        .node .file-tag { margin-top: 1rem; display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--primary); background: rgba(56, 189, 248, 0.1); padding: 0.2rem 0.5rem; border-radius: 4px; }
+
+        .connector {
+            position: absolute;
+            top: 50%;
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        /* Script Registry Table */
+        .registry-section { margin-bottom: 8rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 2rem; border-radius: 1rem; overflow: hidden; background: var(--bg-surface); border: 1px solid var(--glass-border); }
+        th, td { text-align: left; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--glass-border); }
+        th { background: rgba(255,255,255,0.05); color: var(--text-heading); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+        td code { font-family: 'JetBrains Mono', monospace; color: var(--primary); background: rgba(56, 189, 248, 0.05); padding: 0.2rem 0.4rem; border-radius: 4px; }
+
+        /* Stats Dashboard */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 6rem; }
+        .stat-card { background: var(--bg-surface); border: 1px solid var(--glass-border); padding: 2.5rem; border-radius: 2rem; text-align: center; }
+        .stat-val { font-size: 3rem; font-weight: 800; color: var(--text-heading); display: block; }
+        .stat-label { font-size: 0.875rem; color: var(--text-body); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+        /* Logic Peek Hover */
+        #logic-peek {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 350px;
+            background: #0f172a;
+            border: 1px solid var(--primary);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            display: none;
+            z-index: 2000;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Footer */
+        footer { padding: 4rem 0; border-top: 1px solid var(--glass-border); text-align: center; }
     </style>
 </head>
 <body>
-    <div class="mesh-gradient"></div>
 
-    <header class="container">
-        <div class="logo">ANTIGRAVITY <span>OPS</span></div>
+    <div id="logic-peek">
+        <h4 id="peek-title" style="color: var(--primary); margin-bottom: 0.5rem;">Logic Peek</h4>
+        <p id="peek-desc" style="font-size: 0.875rem; color: #94a3b8;"></p>
+    </div>
+
+    <nav class="container">
+        <div class="logo">ANTIGRAVITY <span>ARCHITECTURE</span></div>
         <button class="btn-theme" onclick="toggleTheme()">Toggle Mode</button>
-    </header>
+    </nav>
 
     <main class="container">
         <section class="hero">
-            <div class="badge">SYSTEM VERSION 2.1 • OPERATIONAL</div>
-            <h1>The Autonomous <br><span class="headline-gradient">Intelligence Machine</span></h1>
-            <p class="sublead">Synthesizing raw company signals into high-fidelity, glassmorphism-styled outreach. Empowered by PydanticAI and MLOps safety gates.</p>
+            <h1>Understand the <br><span class="text-gradient">Intelligence Machine</span></h1>
+            <p style="font-size: 1.25rem; max-width: 700px; margin: 0 auto;">A transparent, reactive look at the architecture powering your autonomous B2B pipeline.</p>
         </section>
 
+        <!-- Stats Counter -->
         <section class="stats-grid">
             <div class="stat-card">
-                <div class="stat-val">2.5k+</div>
-                <div class="stat-label">Enriched Profiles</div>
+                <span class="stat-val">1,000+</span>
+                <span class="stat-label">Enriched Profiles</span>
             </div>
             <div class="stat-card">
-                <div class="stat-val">100+</div>
-                <div class="stat-label">Active Drafts</div>
+                <span class="stat-val">644+</span>
+                <span class="stat-label">Mini Audits Done</span>
             </div>
             <div class="stat-card">
-                <div class="stat-val">∞</div>
-                <div class="stat-label">Scalability</div>
+                <span class="stat-val">58+</span>
+                <span class="stat-label">Active Drafts</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-val">10</span>
+                <span class="stat-label">Successful Hits</span>
             </div>
         </section>
 
-        <section class="feature-grid">
-            <div class="feature-card">
-                <div class="feature-card-content">
-                    <div class="feature-icon">✨</div>
-                    <h3>Glassmorphism Outreach</h3>
-                    <p>Sophisticated backdrop-blur designs that command attention. 100% responsive and modern.</p>
-                    
-                    <div class="mock-email-window">
-                        <strong>Hello Akamai Team,</strong>
-                        <p style="margin-top: 0.5rem; font-size: 0.875rem;">I reviewed your operating model and noticed a constraint...</p>
-                        <div class="mock-card">
-                            <strong>1. Autonomous Workflow Routing</strong><br>
-                            <span style="font-size: 0.75rem;">Eliminate manual handoffs with AI.</span>
-                        </div>
-                    </div>
+        <!-- The Pipeline Map -->
+        <h2 style="text-align: center; margin-bottom: 2rem; color: var(--text-heading);">Interactive Pipeline Flow</h2>
+        <section class="pipeline-map">
+            <div class="nodes-container">
+                <div class="node" onmouseover="peek('harvest_intelligence.py', 'Uses deep-web search and LLM synthesis to extract opportunity signals, tech-stacks, and organizational constraints.')">
+                    <h4>1. Harvester</h4>
+                    <p>Intelligence Discovery</p>
+                    <span class="file-tag">harvest_intelligence.py</span>
                 </div>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-card-content">
-                    <div class="feature-icon">🛸</div>
-                    <h3>Targeting Logic</h3>
-                    <p>Dynamic regex-based targeting that pivots between AI Startups, Tech Consulting, and Global Services batches instantly.</p>
-                    <div style="margin-top: 2rem; background: #0f172a; padding: 1.5rem; border-radius: 1rem; color: #38bdf8; font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem;">
-                        re.compile(r'\bai\b|\bintelligence\b')
-                    </div>
+                <div class="node" onmouseover="peek('normalize_intelligence.py', 'Strictly types and validates raw intelligence strings into structured Pydantic-style JSON objects.')">
+                    <h4>2. Normalizer</h4>
+                    <p>Data Integrity</p>
+                    <span class="file-tag">normalize_intelligence.py</span>
+                </div>
+                <div class="node" onmouseover="peek('filter_services_batch.py', 'Regex-powered targeting that extracts specific batches (AI, Services, etc.) from the 16k master list.')">
+                    <h4>3. Targeter</h4>
+                    <p>Smart Batching</p>
+                    <span class="file-tag">scripts/filter_*.py</span>
+                </div>
+                <div class="node" onmouseover="peek('orchestrate_pipeline.py', 'The brain. Maps intelligence to templates to generate high-fidelity audits and email drafts.')">
+                    <h4>4. Orchestrator</h4>
+                    <p>Content Synthesis</p>
+                    <span class="file-tag">orchestrate_pipeline.py</span>
+                </div>
+                <div class="node" onmouseover="peek('dispatch_emails.py', 'The heavy lifter. Handles SMTP auth, subject rotation, and glassmorphism rendering.')">
+                    <h4>5. Dispatcher</h4>
+                    <p>SMTP Delivery</p>
+                    <span class="file-tag">dispatch_emails.py</span>
                 </div>
             </div>
         </section>
 
-        <section class="timeline">
-            <h2 style="margin-bottom: 3rem; color: var(--text-heading);">Campaign History</h2>
-            
-            <div class="timeline-item">
-                <div class="inner">
-                    <div class="history-date">APRIL 14, 2026</div>
-                    <h3>The Services Pivot</h3>
-                    <p>Dispatched custom batch to 50+ global service firms with 3-minute safety intervals.</p>
-                </div>
-            </div>
+        <!-- Script Registry -->
+        <section class="registry-section">
+            <h2 style="color: var(--text-heading); margin-bottom: 1.5rem;">The Engineering Registry</h2>
+            <p>A comprehensive breakdown of every technical component in the workspace.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Module</th>
+                        <th>Architectural Role</th>
+                        <th>Key Technology</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>company_intelligence.json</code></td>
+                        <td>The project's "Shared Consciousness." Stores every signal found for 1,000+ firms.</td>
+                        <td>JSON Graph</td>
+                    </tr>
+                    <tr>
+                        <td><code>pipeline_governance.py</code></td>
+                        <td>Safety first. Enforces fail-closed gates if quality signatures drift.</td>
+                        <td>Validation Logic</td>
+                    </tr>
+                    <tr>
+                        <td><code>check_imap.py</code></td>
+                        <td>Inbound intelligence. Scans sent folders to ensure zero duplicate outreach.</td>
+                        <td>IMAP Sync</td>
+                    </tr>
+                    <tr>
+                        <td><code>outreach_template.md</code></td>
+                        <td>The blueprint. Defines the Glassmorphism layout and variable mapping.</td>
+                        <td>Markdown Syntax</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
 
-            <div class="timeline-item">
-                <div class="inner">
-                    <div class="history-date">APRIL 14, 2026</div>
-                    <h3>AI Startup Infiltration</h3>
-                    <p>Generated 100+ intelligence profiles for high-growth AI startups with .ai domains.</p>
-                </div>
+        <!-- FAQ Section -->
+        <section style="margin-bottom: 8rem; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;">
+            <div>
+                <h3 style="color: var(--text-heading); margin-bottom: 1rem;">How is Orchestration done?</h3>
+                <p>Orchestration is the process of mapping **Enriched Signals** (e.g. "Fragmented SaaS stack") into **Tactical Solutions** (e.g. "Pilot Plan 1"). It connects the Harvester's output directly to the email template variables dynamically.</p>
             </div>
-
-            <div class="timeline-item" style="border: none;">
-                <div class="inner">
-                    <div class="history-date">EARLY APRIL</div>
-                    <h3>Phase 1: Foundation</h3>
-                    <p>Established core harvester and validator architecture with SMTP/IMAP sync.</p>
-                </div>
+            <div>
+                <h3 style="color: var(--text-heading); margin-bottom: 1rem;">What kind of companies are there?</h3>
+                <p>The system current manages 16,000+ entities, divided into logical batches: **AI Startups** (targeting tech pioneers) and **Global Services** (targeting enterprise modernization opportunities).</p>
             </div>
         </section>
     </main>
 
     <footer>
-        <p>© 2026 Antigravity Intelligence. Prepared for Kazi Musharraf.</p>
+        <p>© 2026 Antigravity Intelligence Architecture. For MKazi.</p>
     </footer>
 
     <script>
@@ -345,6 +283,19 @@
             const current = html.getAttribute('data-theme');
             html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
         }
+
+        function peek(title, desc) {
+            const peek = document.getElementById('logic-peek');
+            document.getElementById('peek-title').innerText = title;
+            document.getElementById('peek-desc').innerText = desc;
+            peek.style.display = 'block';
+            setTimeout(() => { if (peek.style.display === 'block') peek.style.fadeOut; }, 5000);
+        }
+
+        // Hide peek on scroll
+        window.addEventListener('scroll', () => {
+             document.getElementById('logic-peek').style.display = 'none';
+        });
     </script>
 </body>
 </html>
