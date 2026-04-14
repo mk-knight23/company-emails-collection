@@ -1,6 +1,6 @@
 # Mini AI Audit: Gen Digital Inc
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Accessibility Team
 **Company**: Gen Digital Inc
 **Target Emails**: `accessibility.team@gendigital.com, jobads@gendigital.com, dpo@gendigital.com`

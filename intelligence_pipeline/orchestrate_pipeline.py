@@ -1,3 +1,4 @@
+from __future__ import annotations
 import argparse
 import json
 import logging
@@ -449,23 +450,29 @@ def generate_documents(
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate outreach drafts and mini audits")
+    parser = argparse.ArgumentParser(description="Orchestrate Outreach pipeline")
     parser.add_argument(
         "--batch-size",
         type=int,
-        default=45,
-        help="Maximum number of company document pairs to generate",
+        default=20,
+        help="Number of drafts to generate",
+    )
+    parser.add_argument(
+        "--allow-pending-intelligence",
+        action="store_true",
+        help="Generate drafts even if intelligence is pending",
+    )
+    parser.add_argument(
+        "--input-path",
+        type=str,
+        default=None,
+        help="Path to input company data JSON",
     )
     parser.add_argument(
         "--summary-path",
         type=str,
         default="",
         help="Optional path for run summary JSON",
-    )
-    parser.add_argument(
-        "--allow-pending-intelligence",
-        action="store_true",
-        help="Allow draft generation for records that are not enriched yet",
     )
     return parser.parse_args()
 
@@ -475,12 +482,16 @@ def main() -> None:
     paths = get_pipeline_paths()
     ensure_pipeline_dirs(paths)
 
-    if args.batch_size <= 0:
-        logging.error("--batch-size must be greater than 0")
+    input_path = Path(args.input_path).expanduser().resolve() if args.input_path else paths.company_data_path
+    if not input_path.exists():
+        logging.error("Input file not found: %s", input_path)
         return
 
     started_at = utc_now_iso()
     started_time = time.time()
+    
+    with input_path.open("r", encoding="utf-8") as file:
+        company_data = json.load(file)
     lock_path = paths.run_state_dir / "orchestrate.lock"
 
     summary_path = (
@@ -507,8 +518,6 @@ def main() -> None:
 
     try:
         with file_lock(lock_path):
-            with paths.company_data_path.open("r", encoding="utf-8") as file:
-                company_data = json.load(file)
 
             with paths.intelligence_path.open("r", encoding="utf-8") as file:
                 intelligence_data = json.load(file)

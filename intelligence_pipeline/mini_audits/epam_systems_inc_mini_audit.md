@@ -1,6 +1,6 @@
 # Mini AI Audit: Epam Systems Inc
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: John Smith
 **Company**: Epam Systems Inc
 **Target Emails**: `john_smith@epam.com, name@epam.com, last@epam.com`

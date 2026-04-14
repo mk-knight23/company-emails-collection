@@ -1,6 +1,6 @@
 # Mini AI Audit: Exlservice Holdings Inc
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Naveen Maheshwary
 **Company**: Exlservice Holdings Inc
 **Target Emails**: `naveen.maheshwary@exlservice.com, ir@exlservice.com, hr@exlservice.com`

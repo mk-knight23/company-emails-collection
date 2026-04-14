@@ -1,6 +1,6 @@
 # Mini AI Audit: Element Solutions Inc.
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Esicareers
 **Company**: Element Solutions Inc.
 **Target Emails**: `esicareers@elementsolutionsinc.com, esi@collectedstrategies.com, ir@elementsolutionsinc.com`

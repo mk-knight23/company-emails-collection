@@ -1,6 +1,6 @@
 # Mini AI Audit: Expedia Group Inc
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Fijarrold
 **Company**: Expedia Group Inc
 **Target Emails**: `fijarrold@expediagroup.com, damcaughan@expediagroup.com, argorin@expediagroup.com`

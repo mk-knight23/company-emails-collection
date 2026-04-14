@@ -1,6 +1,6 @@
 # Mini AI Audit: Digital Realty Trust Inc
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Contact Apac
 **Company**: Digital Realty Trust Inc
 **Target Emails**: `contact.apac@digitalrealty.com, first.last@digitalrealty.com, john.doe@digitalrealty.com`

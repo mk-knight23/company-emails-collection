@@ -1,6 +1,6 @@
 # Mini AI Audit: Dxc Technology Company
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Einward Ris
 **Company**: Dxc Technology Company
 **Target Emails**: `einward.ris@kfintech.com, jonathon.ploch@dxc.com, investor.relations@dxc.com`

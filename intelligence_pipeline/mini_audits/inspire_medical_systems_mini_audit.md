@@ -1,6 +1,6 @@
 # Mini AI Audit: Inspire Medical Systems
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Corporatesecretary
 **Company**: Inspire Medical Systems
 **Target Emails**: `corporatesecretary@inspiresleep.com, johndoe@inspiresleep.com, atir@inspiresleep.com`

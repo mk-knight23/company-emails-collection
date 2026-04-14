@@ -1,6 +1,6 @@
 # Mini AI Audit: Factset Research Systems
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Bisam Cognity
 **Company**: Factset Research Systems
 **Target Emails**: `bisam.cognity-support@factset.com, fdsg.starboard@factset.com, bisam.support@factset.com`

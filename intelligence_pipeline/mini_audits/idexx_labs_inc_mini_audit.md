@@ -1,6 +1,6 @@
 # Mini AI Audit: Idexx Labs Inc
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Ian Mcgrath
 **Company**: Idexx Labs Inc
 **Target Emails**: `ian-mcgrath@idexx.com, timothy-damir@idexx.com, crysti-reed@idexx.com`

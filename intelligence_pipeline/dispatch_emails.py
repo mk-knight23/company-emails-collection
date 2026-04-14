@@ -1,3 +1,4 @@
+from __future__ import annotations
 import argparse
 import json
 import logging
@@ -6,6 +7,7 @@ import re
 import shutil
 import smtplib
 import time
+import random
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -31,8 +33,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 TRANSIENT_SMTP_CODES = {421, 450, 451, 452, 454}
 
 
-# Defaults to Namecheap Private Email; override via env for any other provider
-_DEFAULT_SMTP_HOST = "mail.privateemail.com"
+# Defaults to Zoho Mail Workspace; override via env for any other provider
+_DEFAULT_SMTP_HOST = "smtp.zoho.com"
 _DEFAULT_SMTP_PORT = 465
 
 
@@ -67,17 +69,35 @@ def parse_draft(filepath: Path) -> tuple[list[str] | None, str | None, str | Non
     target_emails = [ranked_targets[0]] if ranked_targets else []
 
     subject = subject_match.group(1).strip()
+    
+    # Support multiple subjects separated by | or newlines in the match
+    if "|" in subject:
+        subjects = [s.strip() for s in subject.split("|") if s.strip()]
+        subject = random.choice(subjects)
+    elif "\n" in subject:
+        # This handles cases where the regex might capture multiple lines 
+        # (though the current regex is single-line)
+        subjects = [s.strip() for s in subject.splitlines() if s.strip()]
+        subject = random.choice(subjects)
 
     body_start_index: int | None = None
-    for line in content.splitlines():
+    lines = content.splitlines()
+    for i, line in enumerate(lines):
         stripped = line.strip()
-        if not stripped:
-            continue
-        if stripped.startswith("**Target Emails**:") or stripped.startswith("**Subject**:"):
-            continue
+        # Find the first line that looks like a greeting or the start of the letter
+        if stripped.lower().startswith(("hello ", "hi ", "dear ")):
+            body_start_index = content.find(line)
+            break
 
-        body_start_index = content.find(line)
-        break
+    if body_start_index is None:
+        # Fallback to the old logic if no greeting is found, 
+        # but try to skip common markdown headers
+        for line in lines:
+            stripped = line.strip()
+            if not stripped or stripped.startswith(("#", "**Target Emails**:", "**Subject**:")):
+                continue
+            body_start_index = content.find(line)
+            break
 
     if body_start_index is None:
         logging.error("Failed to locate body content in %s", filepath)
@@ -89,11 +109,163 @@ def parse_draft(filepath: Path) -> tuple[list[str] | None, str | None, str | Non
 
 
 def markdown_to_html(markdown_body: str) -> str:
-    html_body = markdown_body.replace("\n", "<br>")
-    html_body = re.sub(r"\*\*([^*]+)\*\*", r"<b>\\1</b>", html_body)
-    html_body = re.sub(r"(?:^|<br>)[•\-\*]\s+(.*?)(?=<br>|$)", r"<ul><li>\\1</li></ul>", html_body)
-    html_body = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"<a href=\"\\2\">\\1</a>", html_body)
-    return html_body
+    # If it looks like rich HTML, keep as is but wrap in container if needed
+    stripped_body = markdown_body.lstrip().lower()
+    if stripped_body.startswith(("<html", "<!doctype")):
+        return markdown_body
+    
+    # If it's a partially-formatted HTML block from our new template
+    if stripped_body.startswith("<div"):
+        return f"""<html>
+<head>
+<style>
+  body {{ 
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+    line-height: 1.6; 
+    color: #1a1a1a; 
+    background: #e0f2fe;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 100%);
+    margin: 0;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }}
+  .container {{ 
+    max-width: 600px; 
+    margin: 0 auto; 
+    padding: 30px; 
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 24px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  }}
+  .solution-card {{ 
+    border: 1px solid rgba(255, 255, 255, 0.5); 
+    border-radius: 16px; 
+    padding: 20px; 
+    margin-bottom: 20px; 
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    border-left: 5px solid #0ea5e9; 
+  }}
+  .footer {{ 
+    font-size: 13px; 
+    color: #475569; 
+    border-top: 1px solid rgba(0, 0, 0, 0.05); 
+    padding-top: 25px; 
+    margin-top: 40px; 
+  }}
+  a {{ color: #0284c7; text-decoration: none; font-weight: 500; }}
+  h2 {{ 
+    color: #0c4a6e; 
+    font-size: 22px;
+    margin-top: 30px;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }}
+  b {{ color: #0369a1; }}
+</style>
+</head>
+<body>
+<div class="container">
+{markdown_body}
+</div>
+</body>
+</html>"""
+
+    # Transform standard Markdown to premium HTML
+    body = markdown_body
+    
+    # 1. Handle Solution Cards (1. **Header** \n Description)
+    def wrap_solution(match):
+        num = match.group(1)
+        title = match.group(2)
+        desc = match.group(3).strip()
+        color = "#0366d6" if num != "3" else "#28a745"
+        return f'<div class="solution-card" style="border-left-color: {color};"><b>{num}. {title}</b><br>{desc}</div>\n'
+
+    # Match "1. **Title**\n   Description" blocks
+    body = re.sub(r"(\d+)\.\s*\*\*(.*?)\*\*\n\s*(.*?)(?=\n\d+\.|\n##|\nBest regards|$)", wrap_solution, body, flags=re.DOTALL)
+
+    # 2. Handle Signature / Footer
+    if "Best regards," in body:
+        parts = body.split("Best regards,", 1)
+        main_content = parts[0]
+        sig_content = parts[1].strip()
+        
+        # Format signature lines
+        sig_lines = sig_content
+        # Linkify signature links (avoiding capturing <br>)
+        sig_lines = re.sub(r"(https?://[^\s<]+)", r'<a href="\1">\1</a>', sig_lines)
+        sig_lines = re.sub(r"Email: ([^\s<]+)", r'Email: <a href="mailto:\1">\1</a>', sig_lines)
+        sig_lines = sig_lines.replace("\n", "<br>")
+        
+        body = f"{main_content}<br>Best regards,<br><br><b>Kazi Musharraf</b><br>AI Infrastructure Architect<div class=\"footer\">{sig_lines}</div>"
+
+    # Standard Markdown fixes
+    html_body = body.replace("\n", "<br>")
+    html_body = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", html_body)
+    html_body = re.sub(r"(?:^|<br>)##\s+(.*?)(?=<br>|$)", r"<h2>\1</h2>", html_body)
+    
+    # Return full container
+    return f"""<html>
+<head>
+<style>
+  body {{ 
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+    line-height: 1.6; 
+    color: #1a1a1a; 
+    background: #e0f2fe;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 100%);
+    margin: 0;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }}
+  .container {{ 
+    max-width: 600px; 
+    margin: 0 auto; 
+    padding: 30px; 
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 24px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  }}
+  .solution-card {{ 
+    border: 1px solid rgba(255, 255, 255, 0.5); 
+    border-radius: 16px; 
+    padding: 20px; 
+    margin-bottom: 20px; 
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    border-left: 5px solid #0ea5e9; 
+  }}
+  .footer {{ 
+    font-size: 13px; 
+    color: #475569; 
+    border-top: 1px solid rgba(0, 0, 0, 0.05); 
+    padding-top: 25px; 
+    margin-top: 40px; 
+  }}
+  a {{ color: #0284c7; text-decoration: none; font-weight: 500; }}
+  h2 {{ 
+    color: #0c4a6e; 
+    font-size: 22px;
+    margin-top: 30px;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }}
+  b {{ color: #0369a1; }}
+</style>
+</head>
+<body>
+<div class="container">
+{html_body}
+</div>
+</body>
+</html>"""
 
 
 def classify_smtp_failure(error: Exception) -> str:

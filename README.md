@@ -1,176 +1,62 @@
-# Company Emails Collection
+# Antigravity: Autonomous B2B Intelligence Pipeline
 
-Automated intelligence-driven outreach pipeline for generating mini audits, drafting personalized outbound emails, validating content quality, and dispatching via SMTP with operational safeguards.
+A high-fidelity orchestrator designed to transform raw company telemetry into hyper-personalized, **Glassmorphism-styled** outreach. Built with a "Safety-First" MLOps mentality, this pipeline automates the entire B2B funnel—from deep signal harvesting to governed dispatch and inbox synchronization.
 
-## Why This Repository Exists
+## 💎 Project Highlights
 
-This project streamlines B2B outreach operations by combining:
+- **Glassmorphism Email Engine**: Premium, high-converting HTML templates with animated gradients and a modern backdrop-blur aesthetic.
+- **Context-Aware Targeting**: Intelligent regex-based filtering that effortlessly pivots between industry clusters (AI Startups, Managed Services, Enterprise SaaS).
+- **Deep Signal Harvesting**: Synthesizing raw firmographics into multi-touch action plans tailored to specific operational bottlenecks.
+- **Fail-Closed Governance**: Strict quality gates and SMTP safety delays (180s+) to ensure maximum deliverability and account health.
+- **Operational Dashboard**: A premium `index.html` dashboard visualizing the pipeline’s state, campaign history, and real-time metrics.
 
-- company intelligence normalization
-- template-driven mini audits + outreach drafts
-- pre-send quality and diligence gating
-- SMTP dispatch with send-state tracking
-- IMAP sync to prevent duplicate outreach
+## 🛠️ Architecture Overview
 
-## Key Features
-
-- Structured intelligence schema and normalization workflow
-- Batch orchestration for outreach/audit generation
-- Content diligence checks before sending
-- Recipient precision ranking and email target filtering
-- Run-state summaries for orchestration and dispatch
-- Retry queue + telemetry for dispatch operations
-- Governed full-pipeline runner (`scripts/run_pipeline.py`)
-
-## 🖥️ Architecture Dashboard (New)
-
-The project now includes a **Light Mode System Dashboard** (`index.html`) engineered using the `ui-ux-pro-max` architectural style. 
-- **Features**: Visualizes the pipeline data ingestion phases, details fail-closed governance, and embeds actual pipeline logic in a highly responsive glassmorphism UI.
-- **Usage**: Simply serve the root directory (`python3 -m http.server 8000`) and navigate to `http://localhost:8000/` to view the comprehensive B2B pipeline operations mapped out visually.
-
-## Repository Layout
-
-```text
-company_emails_collection/
-├── docs/
-│   ├── WORKFLOW.md
-│   └── ai_strategy_brainstorm.md
-├── intelligence_pipeline/
-│   ├── company_intelligence.json
-│   ├── dispatch_emails.py
-│   ├── harvest_intelligence.py
-│   ├── intelligence_schema.py
-│   ├── normalize_intelligence.py
-│   ├── orchestrate_pipeline.py
-│   ├── pipeline_governance.py
-│   ├── pipeline_paths.py
-│   ├── pipeline_quality.py
-│   ├── outreach_template.md
-│   ├── mini_audit_template.md
-│   ├── layers/
-│   ├── outreach_drafts/
-│   ├── mini_audits/
-│   ├── sent_drafts/
-│   └── run_state/
-├── scripts/
-│   ├── check_imap.py
-│   ├── extract_company_data.py
-│   ├── run_pipeline.py
-│   └── update_email.py
-├── tests/
-│   ├── test_gws.py
-│   └── test_pipeline_governance.py
-├── VALIDATED/
-├── .env.example
-└── .gitignore
+```mermaid
+graph TD
+    A[Raw Source Data] -->|Filter| B(Targeting Engine)
+    B -->|Enrich| C{Deep Harvester}
+    C -->|Analyze| D[Orchestration Engine]
+    D -->|Generate| E[[Glassmorphism Drafts]]
+    E -->|Gate| F(Pipeline Governance)
+    F -->|Dispatch| G[SMTP / Zoho Server]
+    G -->|Sync| H(IMAP Archive)
 ```
 
-## Quick Start
+## 🚀 Recent Campaigns
 
-### 1) Prerequisites
+| Campaign | Strategy | Reach | Status |
+| :--- | :--- | :--- | :--- |
+| **Services Batch** | Targeting "Service/Solutions" entities with operational pilots. | 60+ | In Progress |
+| **AI Startups** | Focusing on .ai domains and generative intelligence startups. | 100+ | Drafted |
+| **Foundation** | Initial Russul 1000 and enterprise datasets. | 1.5k+ | Archived |
 
-- Python 3.11+
-- SMTP/IMAP credentials for your sending mailbox
+## 💻 Quick Start
 
-### 2) Configure Environment
-
-Copy and fill environment variables:
-
+### 1. Environment Setup
+Fill in your credentials in `.env` (use `.env.example` as a template).
 ```bash
 cp .env.example .env
 ```
 
-Required values typically include:
-
-- `SMTP_SENDER_EMAIL`
-- `SMTP_APP_PASSWORD`
-- `IMAP_HOST`
-- `IMAP_PORT`
-- `IMAP_USERNAME`
-- `IMAP_PASSWORD`
-
-### 3) Governed Pipeline (Recommended)
-
-Run a fail-closed pipeline with compile checks, quality gates, and evidence report:
-
+### 2. Run the Command Center
+Launch the premium dashboard to view the project status:
 ```bash
-python3 scripts/run_pipeline.py --strict-gates --batch-size 100
+# Serve locally
+python3 -m http.server 8000
 ```
 
-Run with live send + IMAP sync:
-
+### 3. Orchestrate a Batch
+Generate a high-fidelity outreach batch for a specific sub-set:
 ```bash
-python3 scripts/run_pipeline.py --strict-gates --send-live --include-imap-sync --batch-size 100 --sleep-seconds 3
+python3 intelligence_pipeline/orchestrate_pipeline.py --batch-size 50
 ```
 
-Governance report is written to:
-
-- `intelligence_pipeline/run_state/pipeline_governance_last_run.json`
-
-### 4) Individual Commands
-
-Normalize intelligence records:
-
+### 4. Governed Dispatch
+Send drafts with safety delays:
 ```bash
-python3 intelligence_pipeline/normalize_intelligence.py
+python3 intelligence_pipeline/dispatch_emails.py --send --sleep-seconds 180
 ```
 
-Generate next outreach batch:
-
-```bash
-python3 intelligence_pipeline/orchestrate_pipeline.py --batch-size 100
-```
-
-Dry-run dispatch (safe):
-
-```bash
-python3 intelligence_pipeline/dispatch_emails.py --sleep-seconds 0
-```
-
-Live dispatch:
-
-```bash
-python3 intelligence_pipeline/dispatch_emails.py --send --sleep-seconds 3
-```
-
-Sync sent mailbox to avoid duplicate outreach:
-
-```bash
-python3 scripts/check_imap.py --scan-limit 200
-```
-
-## Operational Notes
-
-- `intelligence_pipeline/run_state/` stores transient telemetry and lock files.
-- Dispatch may be blocked by provider send limits (`450 4.7.1`) and should be retried after quota reset.
-- Keep `.env` local; it is intentionally ignored by git.
-
-## Data and Compliance
-
-- Treat contact/company datasets as sensitive operational data.
-- Review outreach content and applicable email compliance requirements before live sends.
-
-## Development Hygiene
-
-Recommended local quality checks:
-
-```bash
-python3 -m py_compile intelligence_pipeline/intelligence_schema.py \
-  intelligence_pipeline/harvest_intelligence.py \
-  intelligence_pipeline/orchestrate_pipeline.py \
-  intelligence_pipeline/dispatch_emails.py \
-  intelligence_pipeline/normalize_intelligence.py \
-  intelligence_pipeline/pipeline_governance.py \
-  scripts/check_imap.py scripts/extract_company_data.py scripts/update_email.py \
-  scripts/run_pipeline.py tests/test_gws.py tests/test_pipeline_governance.py
-```
-
-Unit tests:
-
-```bash
-python3 -m pytest -q tests/test_pipeline_governance.py
-```
-
-## License
-
-Internal/Private use unless explicitly relicensed.
+---
+Built with pride for high-growth B2B operations. &copy; 2026 Antigravity Intelligence.

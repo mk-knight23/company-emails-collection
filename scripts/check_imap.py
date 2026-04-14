@@ -1,3 +1,4 @@
+from __future__ import annotations
 import argparse
 import imaplib
 import json
@@ -44,7 +45,7 @@ def parse_args() -> argparse.Namespace:
 
 def load_imap_config() -> tuple[str, int, str | None, str | None]:
     load_dotenv()
-    imap_host = os.getenv("IMAP_HOST", "mail.privateemail.com")
+    imap_host = os.getenv("IMAP_HOST", "imap.zoho.com")
     imap_port = int(os.getenv("IMAP_PORT", "993"))
     imap_user = os.getenv("IMAP_USERNAME") or os.getenv("SMTP_SENDER_EMAIL")
     imap_password = os.getenv("IMAP_PASSWORD") or os.getenv("SMTP_APP_PASSWORD")
@@ -140,7 +141,7 @@ def main() -> None:
             if not imap_user or not imap_password:
                 raise RuntimeError("IMAP credentials are missing. Set IMAP_USERNAME/IMAP_PASSWORD or SMTP credentials.")
 
-            print("Connecting to Namecheap IMAP...")
+            print("Connecting to Zoho IMAP...")
             with imaplib.IMAP4_SSL(imap_host, imap_port) as mail:
                 mail.login(imap_user, imap_password)
                 sent_recipients = collect_sent_recipient_emails(mail, args.scan_limit)

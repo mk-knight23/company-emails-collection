@@ -1,6 +1,6 @@
 # Mini AI Audit: Guidewire Software Inc
 
-**Date**: March 18, 2026
+**Date**: April 14, 2026
 **Prepared for**: Security
 **Company**: Guidewire Software Inc
 **Target Emails**: `security@guidewire.com, ir@guidewire.com, hr@guidewire.com`

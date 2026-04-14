@@ -1,3 +1,4 @@
+from __future__ import annotations
 import argparse
 import json
 import re
@@ -331,18 +332,30 @@ def generate_intelligence_profile(company_name: str, emails: list[str]) -> dict:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate company intelligence profiles")
+    parser = argparse.ArgumentParser(description="Harvest Deep Intelligence for companies")
     parser.add_argument(
         "--batch-size",
         type=int,
-        default=45,
-        help="Maximum number of company profiles to generate or refresh",
+        default=20,
+        help="Number of new companies to enrich",
+    )
+    parser.add_argument(
+        "--id-limit",
+        type=int,
+        default=None,
+        help="Internal limit for identity layer discovery",
     )
     parser.add_argument(
         "--summary-path",
         type=str,
-        default="",
-        help="Optional path for run summary JSON",
+        default=None,
+        help="Path to write the run summary JSON",
+    )
+    parser.add_argument(
+        "--input-path",
+        type=str,
+        default=None,
+        help="Path to input company data JSON",
     )
     return parser.parse_args()
 
@@ -383,10 +396,11 @@ def main() -> None:
 
     try:
         with file_lock(lock_path):
-            if not paths.company_data_path.exists():
-                raise FileNotFoundError(f"Input file not found: {paths.company_data_path}")
+            input_path = Path(args.input_path).expanduser().resolve() if args.input_path else paths.company_data_path
+            if not input_path.exists():
+                raise FileNotFoundError(f"Input file not found: {input_path}")
 
-            with paths.company_data_path.open("r", encoding="utf-8") as file:
+            with input_path.open("r", encoding="utf-8") as file:
                 company_data = json.load(file)
 
             intelligence_data: dict = {}

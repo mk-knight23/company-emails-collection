@@ -1,466 +1,350 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Automated intelligence-driven B2B outreach pipeline architecture and documentation.">
-    <title>Autonomous Intelligence Pipeline</title>
+    <meta name="description" content="Autonomous Intelligence Pipeline - Premium B2B Outreach Dashboard.">
+    <title>Antigravity | AI Outreach Ops</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     
     <style>
-        /* =========================================================================
-           UI/UX Pro Max Architecture Tokens - Light Mode Dashboard
-           ========================================================================= */
         :root {
-            /* Slate Color Palette */
-            --slate-50:  #f8fafc;
-            --slate-100: #f1f5f9;
-            --slate-200: #e2e8f0;
-            --slate-300: #cbd5e1;
-            --slate-400: #94a3b8;
-            --slate-500: #64748b;
-            --slate-600: #475569;
-            --slate-700: #334155;
-            --slate-800: #1e293b;
-            --slate-900: #0f172a;
-
-            /* Brand Colors (Primary/Accent) */
-            --primary-100: #dbeafe;
-            --primary-400: #60a5fa;
-            --primary-500: #3b82f6;
-            --primary-600: #2563eb;
-            --primary-700: #1d4ed8;
-            --accent-500: #8b5cf6;
-
-            /* Core UI */
-            --bg-base: #f4f7f9; /* Soft, breathable cool gray */
-            --bg-surface: rgba(255, 255, 255, 0.85); /* High opacity glass */
-            --bg-surface-hover: rgba(255, 255, 255, 1);
-            
-            /* High Contrast Typography */
-            --text-heading: var(--slate-900);
-            --text-body: var(--slate-600);
-            --text-muted: var(--slate-500);
-
-            /* Glassmorphism & Borders */
-            --border-glass: var(--slate-200);
-            --border-glass-hover: var(--slate-300);
-            
-            /* Clean shadows */
-            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-            --shadow-glass: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-            --shadow-glass-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-            
-            /* Gradients */
-            --gradient-accent: linear-gradient(135deg, var(--primary-500) 0%, var(--accent-500) 100%);
-            --gradient-text: linear-gradient(to right, var(--primary-600), var(--accent-500));
-            
-            /* Animation */
-            --transition-ux: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            --bg-deep: #020617;
+            --bg-surface: rgba(15, 23, 42, 0.7);
+            --primary: #38bdf8;
+            --secondary: #818cf8;
+            --accent: #22d3ee;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-heading: #f8fafc;
+            --text-body: #94a3b8;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* =========================================================================
-           Base Reset & Accessibility
-           ========================================================================= */
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        [data-theme="light"] {
+            --bg-deep: #f8fafc;
+            --bg-surface: rgba(255, 255, 255, 0.8);
+            --primary: #0ea5e9;
+            --secondary: #6366f1;
+            --accent: #06b6d4;
+            --glass-border: rgba(0, 0, 0, 0.05);
+            --text-heading: #0f172a;
+            --text-body: #475569;
         }
 
-        html { scroll-behavior: smooth; }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-base);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-deep);
             color: var(--text-body);
             line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
-            
-            /* Subtle mesh background for light mode */
-            background-image: 
-                radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.04), transparent 40%),
-                radial-gradient(circle at 85% 100%, rgba(139, 92, 246, 0.04), transparent 40%);
-            background-attachment: fixed;
+            min-height: 100vh;
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            * {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
-            }
+        /* Animated Mesh Gradient */
+        .mesh-gradient {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(129, 140, 248, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.05) 0%, transparent 100%);
+            animation: drift 20s ease infinite alternate;
         }
 
-        :focus-visible {
-            outline: 2px solid var(--primary-500);
-            outline-offset: 3px;
+        @keyframes drift {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
         }
 
-        h1, h2, h3, h4 {
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+        header {
+            padding: 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
             color: var(--text-heading);
-            font-weight: 700;
-            line-height: 1.25;
-            letter-spacing: -0.025em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
-        .text-gradient {
-            background: var(--gradient-text);
+        .logo span { color: var(--primary); }
+
+        .btn-theme {
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            color: var(--text-heading);
+            padding: 0.5rem 1rem;
+            border-radius: 99px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-theme:hover { background: var(--glass-border); }
+
+        /* Hero */
+        .hero { padding: 6rem 0 4rem; text-align: center; }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--primary);
+            border-radius: 99px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        h1 {
+            font-size: clamp(3rem, 8vw, 5rem);
+            color: var(--text-heading);
+            letter-spacing: -3px;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+        }
+
+        .headline-gradient {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            background-clip: text;
         }
 
-        /* =========================================================================
-           Layout Grids
-           ========================================================================= */
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 1.5rem;
-        }
-        @media (min-width: 768px) { .container { padding: 0 2rem; } }
-
-        section { padding: 5rem 0; }
-
-        .grid-layout {
-            display: grid;
-            gap: 2rem;
-            grid-template-columns: 1fr;
-        }
-        @media (min-width: 768px) {
-            .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-            .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
-            .grid-cols-12 { grid-template-columns: repeat(12, 1fr); gap: 3rem; }
-        }
-
-        .section-header {
-            text-align: center;
-            max-width: 600px;
-            margin: 0 auto 4rem auto;
-        }
-
-        .section-header h2 {
-            font-size: 2.25rem;
-            margin-bottom: 1rem;
-        }
-
-        /* =========================================================================
-           Components
-           ========================================================================= */
-        .glass-panel {
-            background: var(--bg-surface);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--border-glass);
-            border-radius: 1rem;
-            padding: 2.5rem;
-            box-shadow: var(--shadow-glass);
-            transition: background-color var(--transition-ux), border-color var(--transition-ux), box-shadow var(--transition-ux);
-            cursor: pointer;
-        }
-        
-        .glass-panel:hover {
-            background: var(--bg-surface-hover);
-            border-color: var(--border-glass-hover);
-            box-shadow: var(--shadow-glass-hover);
-        }
-
-        .icon-box {
-            width: 52px;
-            height: 52px;
-            border-radius: 12px;
-            background: var(--primary-100);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1.5rem;
-            color: var(--primary-600);
-            transition: background-color var(--transition-ux);
-        }
-
-        .glass-panel:hover .icon-box {
-            background: var(--primary-500);
-            color: #fff;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.375rem 1.25rem;
-            border-radius: 9999px;
-            background: var(--slate-100);
-            color: var(--primary-700);
-            font-size: 0.875rem;
-            font-weight: 600;
-            border: 1px solid var(--slate-200);
-            margin-bottom: 2rem;
-            box-shadow: var(--shadow-sm);
-        }
-
-        /* =========================================================================
-           Code Block Design (Ultra-Premium Stripe Style)
-           ========================================================================= */
-        .code-window {
-            background: var(--slate-900);
-            border-radius: 1rem;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            border: 1px solid var(--slate-800);
-        }
-
-        .code-header {
-            background: var(--slate-800);
-            padding: 0.75rem 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-        }
-
-        .code-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--slate-500);
-        }
-        .code-dot:nth-child(1) { background: #ef4444; }
-        .code-dot:nth-child(2) { background: #f59e0b; }
-        .code-dot:nth-child(3) { background: #10b981; }
-
-        .code-tab {
-            margin-left: 1rem;
-            color: var(--slate-300);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8125rem;
-        }
-
-        .code-content {
-            padding: 1.5rem;
-            overflow-x: auto;
-            color: var(--slate-300);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.875rem;
-            line-height: 1.7;
-        }
-        
-        .code-keyword { color: #f472b6; }
-        .code-function { color: #60a5fa; }
-        .code-string { color: #34d399; }
-        .code-comment { color: var(--slate-500); }
-
-        /* =========================================================================
-           Timeline Architecture
-           ========================================================================= */
-        .timeline {
-            position: relative;
-            padding-left: 2rem;
-            border-left: 2px solid var(--slate-200);
-            margin-left: 1rem;
-        }
-
-        .timeline-item {
-            position: relative;
-            padding-bottom: 3rem;
-            padding-left: 1.5rem;
-        }
-
-        .timeline-dot {
-            position: absolute;
-            left: -2.3rem;
-            top: 0.25rem;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: white;
-            border: 2px solid var(--primary-500);
-            box-shadow: 0 0 0 4px var(--primary-100);
-        }
-
-        .timeline-title {
+        .sublead {
             font-size: 1.25rem;
-            color: var(--text-heading);
-            margin-bottom: 0.5rem;
+            max-width: 700px;
+            margin: 0 auto 3rem;
         }
 
-        .tag-row {
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover { 
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .stat-val { font-size: 2.5rem; font-weight: 800; color: var(--text-heading); margin-bottom: 0.25rem; }
+        .stat-label { font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Feature Section */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 6rem;
+        }
+
+        .feature-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 2rem;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .feature-card-content { padding: 2.5rem; }
+
+        .feature-icon {
+            width: 48px; height: 48px;
+            background: var(--primary);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
+            align-items: center; height: 48px;
+            justify-content: center;
+            color: white;
+        }
+
+        .mock-email-window {
+            background: #e0f2fe;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            font-family: sans-serif;
+            color: #1e293b;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .mock-card {
+            background: rgba(255,255,255,0.7);
+            border: 1px solid rgba(255,255,255,0.4);
+            border-left: 4px solid #0ea5e9;
+            padding: 1rem;
+            border-radius: 0.75rem;
             margin-top: 1rem;
+        }
+
+        /* Timeline */
+        .timeline { margin-bottom: 6rem; }
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            padding-bottom: 2rem;
+            border-left: 2px solid var(--glass-border);
+            margin-left: 1rem;
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -8px; top: 0;
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 0 4px var(--bg-deep), 0 0 0 6px var(--primary);
+        }
+
+        .history-date { font-weight: 700; color: var(--primary); margin-bottom: 0.5rem; }
+
+        footer {
+            padding: 4rem 0;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
         }
 
         .tag {
             padding: 0.25rem 0.75rem;
-            border-radius: 0.375rem;
-            background: var(--slate-100);
-            border: 1px solid var(--slate-200);
+            background: rgba(148, 163, 184, 0.1);
+            border-radius: 6px;
             font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--slate-700);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            font-weight: 700;
         }
     </style>
 </head>
 <body>
+    <div class="mesh-gradient"></div>
 
-    <main id="main-content">
-        <!-- HERO SECTION -->
-        <section class="hero" aria-labelledby="hero-heading" style="padding-top: 7rem; padding-bottom: 3rem; text-align: center;">
-            <div class="container">
-                <div class="badge" aria-label="System Status Operational">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                    System v2.0 Operational
-                </div>
-                
-                <h1 id="hero-heading" style="font-size: clamp(2.5rem, 5vw, 4.5rem); margin-bottom: 1.25rem;">
-                    B2B Automata <br><span class="text-gradient">Intelligence Pipeline</span>
-                </h1>
-                
-                <p style="font-size: 1.25rem; max-width: 650px; margin: 0 auto; color: var(--slate-600);">
-                    An orchestration system synthesizing raw company data into hyper-personalized, validated outreach at scale—protected by strict governance and MLOps safety gates.
-                </p>
+    <header class="container">
+        <div class="logo">ANTIGRAVITY <span>OPS</span></div>
+        <button class="btn-theme" onclick="toggleTheme()">Toggle Mode</button>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="badge">SYSTEM VERSION 2.1 • OPERATIONAL</div>
+            <h1>The Autonomous <br><span class="headline-gradient">Intelligence Machine</span></h1>
+            <p class="sublead">Synthesizing raw company signals into high-fidelity, glassmorphism-styled outreach. Empowered by PydanticAI and MLOps safety gates.</p>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-val">2.5k+</div>
+                <div class="stat-label">Enriched Profiles</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val">100+</div>
+                <div class="stat-label">Active Drafts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val">∞</div>
+                <div class="stat-label">Scalability</div>
             </div>
         </section>
 
-        <!-- HYBRID WORKFLOW + CODE EXPOSITION -->
-        <section aria-labelledby="workflow-heading">
-            <div class="container">
-                <div class="section-header">
-                    <h2 id="workflow-heading">The Master <span class="text-gradient">Workflow & Code</span></h2>
-                    <p>Observe the inner workings of our data ingestion and orchestration pipeline.</p>
-                </div>
-                
-                <div class="grid-layout grid-cols-12">
-                    <!-- Workflow Context -->
-                    <div style="grid-column: span 5;">
-                        <div class="glass-panel" tabindex="0" style="height: 100%;">
-                            <div class="timeline">
-                                <div class="timeline-item">
-                                    <div class="timeline-dot"></div>
-                                    <h3 class="timeline-title">1. Harvest & Normalization</h3>
-                                    <p>The <code>normalize_intelligence.py</code> logic continuously cleans and strictly types the data into our JSON knowledge graph.</p>
-                                </div>
-                                <div class="timeline-item">
-                                    <div class="timeline-dot"></div>
-                                    <h3 class="timeline-title">2. AI Synthesis & Templating</h3>
-                                    <p>The <code>orchestrate_pipeline.py</code> batch engine maps normalized profiles into exhaustive Markdown templates dynamically.</p>
-                                </div>
-                                <div class="timeline-item">
-                                    <div class="timeline-dot" style="border-color: #f59e0b; box-shadow: 0 0 0 4px #fef3c7;"></div>
-                                    <h3 class="timeline-title">3. Fail-Closed Governance</h3>
-                                    <p>Before any network request, <code>pipeline_quality.py</code> assesses payloads for drifts and structural breaks.</p>
-                                </div>
-                                <div class="timeline-item" style="padding-bottom: 0;">
-                                    <div class="timeline-dot"></div>
-                                    <h3 class="timeline-title">4. Authenticated Dispatch</h3>
-                                    <p>Payloads are sent via SMTP with exponential backoff and IMAP inbox syncing to avoid duplicate outreach loops.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Authentic Code Snippet -->
-                    <div style="grid-column: span 7;">
-                        <div class="code-window" style="height: 100%;">
-                            <div class="code-header">
-                                <div class="code-dot"></div>
-                                <div class="code-dot"></div>
-                                <div class="code-dot"></div>
-                                <div class="code-tab">orchestrate_pipeline.py</div>
-                            </div>
-                            <div class="code-content">
-<pre><code><span class="code-comment"># Pipeline synthesis architecture utilizing rigorous data filtering</span>
-<span class="code-keyword">def</span> <span class="code-function">generate_documents</span>(
-    company_name: <span class="code-keyword">str</span>,
-    target_emails: <span class="code-keyword">list</span>[<span class="code-keyword">str</span>],
-    company_record: <span class="code-keyword">dict</span>,
-    outreach_template: <span class="code-keyword">str</span>,
-    audit_template: <span class="code-keyword">str</span>,
-    outreach_dir: Path,
-    audits_dir: Path,
-) -> <span class="code-keyword">tuple</span>[Path, Path]:
-    
-    <span class="code-comment"># Synthesize logic via the central intelligence struct</span>
-    analysis = synthesize_analysis(company_name, company_record)
-
-    safe_company_name = sanitize_company_name(company_name)
-    target_emails_value = <span class="code-string">", "</span>.join(target_emails)
-    target_name = derive_target_name(company_name, target_emails)
-    
-    <span class="code-comment"># Pass validated variables straight into the template map</span>
-    outreach_content = fill_template(
-        outreach_template, company_name, target_name,
-        target_emails_value, analysis, today_date
-    )
-
-    outreach_path = outreach_dir / <span class="code-string">f"{safe_company_name}_outreach.md"</span>
-    outreach_path.write_text(outreach_content, encoding=<span class="code-string">"utf-8"</span>)
-    
-    logging.info(<span class="code-string">"Generated outreach and audit for %s"</span>, company_name)
-    <span class="code-keyword">return</span> outreach_path, audit_path
-</code></pre>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- DATA INTELLIGENCE GRID -->
-        <section aria-labelledby="data-heading" style="padding-top: 2rem;">
-            <div class="container">
-                <div class="section-header">
-                    <h2 id="data-heading">Data Engine & <span class="text-gradient">Infrastructure</span></h2>
-                    <p>Evaluating telemetry arrays and enforcing boundaries.</p>
-                </div>
-
-                <div class="grid-layout grid-cols-2">
-                    <div class="glass-panel" tabindex="0">
-                        <div class="icon-box" aria-hidden="true">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
-                        </div>
-                        <h3 class="timeline-title">Intelligence Taxonomy</h3>
-                        <p>We process highly varied matrices. <code>VALIDATED/</code> datasets encompass firmographic scale, tech-stack behavioral tracking strings, and categorized industry leadership logic.</p>
-                        <div class="tag-row">
-                            <span class="tag">JSON</span>
-                            <span class="tag">Schema Validation</span>
-                        </div>
-                    </div>
+        <section class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-card-content">
+                    <div class="feature-icon">✨</div>
+                    <h3>Glassmorphism Outreach</h3>
+                    <p>Sophisticated backdrop-blur designs that command attention. 100% responsive and modern.</p>
                     
-                    <div class="glass-panel" tabindex="0">
-                        <div class="icon-box" aria-hidden="true">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
-                        </div>
-                        <h3 class="timeline-title">Zero-Trust Telemetry</h3>
-                        <p>Every operational generation yields cryptographic observability traces inside <code>run_state/</code>. The process locks if failure rates surpass standard bounds.</p>
-                        <div class="tag-row">
-                            <span class="tag">MLOps</span>
-                            <span class="tag">Governance</span>
+                    <div class="mock-email-window">
+                        <strong>Hello Akamai Team,</strong>
+                        <p style="margin-top: 0.5rem; font-size: 0.875rem;">I reviewed your operating model and noticed a constraint...</p>
+                        <div class="mock-card">
+                            <strong>1. Autonomous Workflow Routing</strong><br>
+                            <span style="font-size: 0.75rem;">Eliminate manual handoffs with AI.</span>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-card-content">
+                    <div class="feature-icon">🛸</div>
+                    <h3>Targeting Logic</h3>
+                    <p>Dynamic regex-based targeting that pivots between AI Startups, Tech Consulting, and Global Services batches instantly.</p>
+                    <div style="margin-top: 2rem; background: #0f172a; padding: 1.5rem; border-radius: 1rem; color: #38bdf8; font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem;">
+                        re.compile(r'\bai\b|\bintelligence\b')
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="timeline">
+            <h2 style="margin-bottom: 3rem; color: var(--text-heading);">Campaign History</h2>
+            
+            <div class="timeline-item">
+                <div class="inner">
+                    <div class="history-date">APRIL 14, 2026</div>
+                    <h3>The Services Pivot</h3>
+                    <p>Dispatched custom batch to 50+ global service firms with 3-minute safety intervals.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="inner">
+                    <div class="history-date">APRIL 14, 2026</div>
+                    <h3>AI Startup Infiltration</h3>
+                    <p>Generated 100+ intelligence profiles for high-growth AI startups with .ai domains.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item" style="border: none;">
+                <div class="inner">
+                    <div class="history-date">EARLY APRIL</div>
+                    <h3>Phase 1: Foundation</h3>
+                    <p>Established core harvester and validator architecture with SMTP/IMAP sync.</p>
                 </div>
             </div>
         </section>
     </main>
 
-    <footer style="padding: 3rem 0; border-top: 1px solid var(--border-glass); text-align: center; margin-top: 2rem;">
-        <div class="container">
-            <p style="color: var(--text-muted); font-size: 0.875rem;">
-                Built adhering to UI/UX Pro Max Architecture Principles &copy; 2026
-            </p>
-        </div>
+    <footer>
+        <p>© 2026 Antigravity Intelligence. Prepared for Kazi Musharraf.</p>
     </footer>
 
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+        }
+    </script>
 </body>
 </html>
