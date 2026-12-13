@@ -1,3 +1,5 @@
+![company-emails-collection — project banner](assets/banner.svg)
+
 # Antigravity: Autonomous B2B Intelligence Pipeline
 
 A high-fidelity orchestrator designed to transform raw company telemetry into hyper-personalized, **Glassmorphism-styled** outreach. Built with a "Safety-First" MLOps mentality, this pipeline automates the entire B2B funnel—from deep signal harvesting to governed dispatch and inbox synchronization.
